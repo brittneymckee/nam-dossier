@@ -56,6 +56,10 @@ Five things worth keeping:
    Codes now exist, after the three-axis split. The key is behind the taxonomy, and
    the harness said so without being told.
 
+   *Acted on:* all three were promoted to `expected_liabilities` in
+   `p02_amiodarone_af.yaml`, with quotes from the label the probe read. The review
+   pile is now empty for this case.
+
 3. **The organ axis earned itself.** Six findings share
    `target_organ_toxicity`, separated only by SOC. On the old single-axis taxonomy
    they would have collapsed into one code, or needed six invented ones.
@@ -73,6 +77,21 @@ Five things worth keeping:
    the one used is a brand (Pacerone). Section numbers appear twice per label — once
    in a cross-reference index, once as body headings — with different meanings.
    `references/connectors.md` should record all of this.
+
+## Why the 100% recall means almost nothing
+
+Read the number with this in mind: **the answer key and the dossier were derived from
+the same reading of the same label, by the same author, in the same sitting.** Three
+of the key's eleven expectations were added *because* the probe flagged them. So 100%
+recall here measures self-consistency, not skill quality.
+
+It is still worth having, because a number *below* 100% would have meant the schema
+or the matching logic was broken. It is a smoke test, not a result. The first
+meaningful recall figure needs a key the owner verified independently, scored against
+a dossier the skill produced on its own.
+
+The same applies to consistency at 100%: the three `run_*.json` files are identical
+copies, not independent runs.
 
 ## What it did not cover
 
