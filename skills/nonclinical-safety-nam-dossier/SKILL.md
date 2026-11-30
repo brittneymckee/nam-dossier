@@ -134,7 +134,8 @@ For each primary target:
 
 Turn the findings into **mechanism hypotheses**, for example "high ERBB2 expression in
 cardiomyocytes suggests possible on-target contractility risk". Each hypothesis is a
-claim with citations and a `liability_code` from `references/liability_taxonomy.yaml`.
+claim with citations, a `liability_code` from `references/liability_taxonomy.yaml` and
+a `soc` where the effect is organ-specific.
 
 Read `references/connectors.md` for the limits of each source. For example, GTEx RNA
 is not protein, and STRING edges are not toxicity evidence.
@@ -147,11 +148,12 @@ is not protein, and STRING edges are not toxicity evidence.
 - **BindingDB**: Ki, Kd, IC50 or EC50 values for the compound. Report the value, units
   and the BindingDB ID exactly as returned.
 - Check the secondary-pharmacology panel targets listed under `panel_targets` in
-  `references/liability_taxonomy.yaml`, and the liability each maps to. If that list
-  is empty, say in Limitations that no panel was specified, and check whatever
-  off-target activities the queries return rather than a list from memory. If a panel
-  target has no data, it is `no_evidence_found` for that target. That is **not** a
-  clean result.
+  `references/liability_taxonomy.yaml`, and the liability each maps to. That list is
+  empty by default and may stay that way: published safety panels overlap only
+  partially, so there is no standard panel to assume. If it is empty, say in
+  Limitations that no panel was specified, and check whatever off-target activities
+  the queries return rather than a list from memory. If a panel target has no data,
+  it is `no_evidence_found` for that target. That is **not** a clean result.
 - Do not compute selectivity ratios or exposure margins unless both numbers are cited.
 
 ### Step 4. Class signals
@@ -167,14 +169,48 @@ is not protein, and STRING edges are not toxicity evidence.
 
 ### Step 5. Synthesize liabilities
 
-For every taxonomy code with any evidence, and for every core safety-pharmacology
-domain (cardiovascular, CNS and respiratory under ICH S7A, plus genotoxicity) even
-without evidence, create one entry in `liabilities` with:
+A liability is described on **three axes**, each anchored to a different standard.
+Read `references/liability_taxonomy.md` before classifying anything; the axes exist
+because one code list made scope calls arbitrary.
 
+| Axis | Field | Source | Answers |
+|---|---|---|---|
+| Endpoint | `liability_code` | `endpoints[].code` in `liability_taxonomy.yaml` (ICH-anchored) | Which nonclinical programme settles this? |
+| Organ | `soc` | MedDRA System Organ Class | Where does the effect land? |
+| Mechanism | `aop_ids` | OECD AOP-Wiki, optional | How does it come about? |
+
+**Pick the endpoint by asking which study programme answers the question, not which
+organ is involved.** This distinction does real work:
+
+- Acute function at or above therapeutic exposure → the ICH S7A safety-pharmacology
+  endpoints.
+- Structural or functional organ injury from repeated dosing →
+  `target_organ_toxicity`, **with `soc` set**. That code without a SOC says almost
+  nothing, which is why the taxonomy marks its `soc_hint` as `required`.
+- Light-dependent toxicity → `photosafety`. Light-independent skin findings are
+  `target_organ_toxicity` with a skin SOC. Different mechanisms, different NAMs.
+- Proarrhythmic liability by any electrophysiological mechanism →
+  `cardiac_electrophysiology`, which is deliberately broader than QT.
+
+So interstitial lung findings are `target_organ_toxicity` plus a respiratory SOC, not
+`safety_pharm_respiratory`. Peripheral neuropathy is `target_organ_toxicity` plus a
+nervous-system SOC, not `safety_pharm_cns`.
+
+For every endpoint with any evidence, and for every endpoint marked
+`mandatory: true` in the taxonomy even without evidence, create one entry in
+`liabilities` with:
+
+- `liability_code`, and `soc` whenever an organ is implicated
+- `aop_ids`, only if a real AOP applies; leave empty rather than loosely matching
 - `status` (from the hard rules)
 - `confidence` (`high`, `moderate` or `low`, defined below)
-- `mechanism_hypothesis` (on-target, off-target, class or chemistry)
+- `mechanism_basis` (`on_target`, `off_target`, `class`, `chemistry` or `unknown`)
+  and `mechanism_hypothesis`
 - `claim_ids` supporting it
+
+If `references/meddra_soc.yaml` has no SOC list, that file explains why (MedDRA is
+licensed). Write the SOC name as the label or source you are citing writes it, and
+note in Limitations that SOC values are unvalidated.
 
 Confidence describes **how strong the evidence is**, not how likely harm is:
 
@@ -232,6 +268,11 @@ The memo and JSON must agree: same claims, same IDs, same statuses.
       "not detected in …".
 - [ ] Every `evidence_against_risk` claim cites specific record IDs.
 - [ ] Every guideline reference is marked `needs_human_verification`.
+- [ ] Every `liability_code` is an `endpoints[].code` from the taxonomy, and every
+      endpoint marked `mandatory: true` has an entry.
+- [ ] Every liability whose endpoint has `soc_hint: required` has a non-empty `soc`.
+- [ ] No acute safety-pharmacology endpoint is standing in for repeated-dose organ
+      injury, or the reverse.
 - [ ] Failed or empty queries are in the log, and the domains they leave uncovered are
       marked `not_assessed` or `no_evidence_found`.
 - [ ] The disclaimer appears at the top and bottom of the memo and in the JSON.
@@ -239,8 +280,11 @@ The memo and JSON must agree: same claims, same IDs, same statuses.
 ## References
 
 - `references/connectors.md`: per-source scope, IDs to log, and known pitfalls
-- `references/liability_taxonomy.yaml`: the liability codes, and which are mandatory.
-  The single source of truth; `liability_taxonomy.md` holds the classification notes
+- `references/liability_taxonomy.yaml`: the three axes, the ICH-anchored endpoint
+  codes and which are mandatory. The single source of truth;
+  `liability_taxonomy.md` explains how to classify on three axes
+- `references/meddra_soc.yaml`: the SOC list for the organ axis, shipped empty for
+  licensing reasons, with instructions
 - `references/nam_catalog.md`: NAM options and animal-study triggers per liability
 - `references/guidelines.md`: guideline notes, **all pending human verification**
 - `schemas/dossier.schema.json`: output contract

@@ -60,9 +60,19 @@ memo with an uncited number teaches the wrong thing.
 
 ## Conventions
 
-- **Liability codes** live in `references/liability_taxonomy.md`. The enum in
-  `schemas/dossier.schema.json`, the ground-truth files and `run_eval.py` all use the
-  same codes. Changing a code means changing all four places.
+- **A liability sits on three axes**: endpoint (`liability_code`, ICH-anchored),
+  organ (`soc`, MedDRA SOC) and mechanism (`aop_ids`, AOP-Wiki, optional). Endpoint
+  codes live in `references/liability_taxonomy.yaml`, SOC values in
+  `references/meddra_soc.yaml`; both are read by the schema docs, the ground truth
+  and `run_eval.py`, so each vocabulary has exactly one home. Don't reintroduce a
+  single mixed code list — `liability_taxonomy.md` records why it failed.
+- **Never add MedDRA content to this repo.** MedDRA is licensed and may not be
+  redistributed; the repo is public. `meddra_soc.yaml` ships empty on purpose and the
+  harness degrades gracefully without it. Don't "helpfully" populate it, and don't
+  put real SOC names in fixtures or examples.
+- **Pick an endpoint by which study programme answers the question**, not by organ.
+  Acute function at therapeutic exposure is safety pharmacology; injury from repeated
+  dosing is `target_organ_toxicity` plus a SOC.
 - **Two outputs per run**: `memo.md` for the human, `dossier.json` for the harness.
   They must agree: same claims, same IDs, same statuses.
 - **Fake data is labelled.** Any sample `dossier.json` used to exercise the harness

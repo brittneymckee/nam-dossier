@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/nonclinical-safety-nam-dossier/dossier.schema.json",
   "title": "Nonclinical safety NAM dossier",
-  "description": "Machine-readable sidecar to memo.md. The memo and this document must agree: same claims, same IDs, same statuses. Liability codes are not constrained by an enum here; run_eval.py validates them against references/liability_taxonomy.yaml so the vocabulary lives in one place.",
+  "description": "Machine-readable sidecar to memo.md. The memo and this document must agree: same claims, same IDs, same statuses. A liability is described on three axes — endpoint (liability_code, ICH-anchored), organ (soc, MedDRA System Organ Class) and mechanism (aop_ids, OECD AOP-Wiki, optional). None of the three is constrained by an enum here; run_eval.py validates them against references/liability_taxonomy.yaml and references/meddra_soc.yaml so each vocabulary lives in one place.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -316,7 +316,11 @@
         },
         "liability_code": {
           "type": ["string", "null"],
-          "description": "Code from liability_taxonomy.yaml, where the claim bears on one."
+          "description": "Endpoint code from liability_taxonomy.yaml, where the claim bears on one."
+        },
+        "soc": {
+          "type": ["string", "null"],
+          "description": "MedDRA SOC, where the claim is organ-specific and the liability it supports needs the organ axis."
         },
         "evidence_type": {
           "enum": [
@@ -365,7 +369,17 @@
       "properties": {
         "liability_code": {
           "type": "string",
-          "description": "Validated against liability_taxonomy.yaml by run_eval.py."
+          "description": "AXIS 1, endpoint. An `endpoints[].code` from liability_taxonomy.yaml, anchored to an ICH guideline. Says which nonclinical programme settles the question, which is what the NAM plan has to address. Validated by run_eval.py."
+        },
+        "soc": {
+          "type": ["string", "null"],
+          "description": "AXIS 2, organ. A MedDRA System Organ Class name, written exactly as the aligned MedDRA release writes it. Required where the endpoint's soc_hint is `required` (notably target_organ_toxicity, where the organ carries the content). Validated against meddra_soc.yaml when that file is populated; accepted as free text while it is empty, since MedDRA is licensed and this repo ships none of it."
+        },
+        "aop_ids": {
+          "type": "array",
+          "description": "AXIS 3, mechanism. OECD AOP-Wiki IDs, optional on every liability. An AOP supports a mechanism hypothesis and is never evidence for the liability itself; regulatory uptake of AOPs is still limited.",
+          "items": { "type": "string" },
+          "uniqueItems": true
         },
         "status": { "$ref": "#/$defs/status" },
         "confidence": { "$ref": "#/$defs/confidence" },
@@ -443,6 +457,10 @@
       "required": ["liability_code", "assay", "tier", "decision_informed", "animal_study_trigger"],
       "properties": {
         "liability_code": { "type": "string" },
+        "soc": {
+          "type": ["string", "null"],
+          "description": "The SOC of the liability this plan item addresses, so a plan for target_organ_toxicity names its organ."
+        },
         "assay": { "type": "string" },
         "tier": {
           "enum": ["in_silico", "biochemical", "cell_based", "complex_in_vitro"],

@@ -51,6 +51,7 @@ except ImportError:  # pragma: no cover
 HERE = Path(__file__).resolve().parent
 SKILL_DIR = HERE.parent / "skills" / "nonclinical-safety-nam-dossier"
 TAXONOMY_PATH = SKILL_DIR / "references" / "liability_taxonomy.yaml"
+SOC_PATH = SKILL_DIR / "references" / "meddra_soc.yaml"
 SCHEMA_PATH = SKILL_DIR / "schemas" / "dossier.schema.json"
 
 SIGNAL = "signal"
@@ -78,15 +79,58 @@ def is_todo(value: Any) -> bool:
     return isinstance(value, str) and value.strip().upper().startswith("TODO")
 
 
+@dataclass(frozen=True)
+class GtEntry:
+    """One ground-truth liability expectation, on the endpoint and organ axes.
+
+    `soc` is optional. Left out, the entry matches on endpoint alone, which is what
+    a key written before the SOC list is populated will do. Set, the dossier must
+    agree on both axes — so a key can distinguish repeat-dose pulmonary injury from
+    acute respiratory-function effects once it is precise enough to care.
+    """
+
+    code: str
+    soc: str | None = None
+    weight: float = 1.0
+
+    @property
+    def label(self) -> str:
+        return f"{self.code} [{self.soc}]" if self.soc else self.code
+
+    def matched_by(self, pairs: Iterable[tuple[str, str | None]]) -> bool:
+        return any(
+            code == self.code and (self.soc is None or soc == self.soc)
+            for code, soc in pairs
+        )
+
+
+def entries_in(truth: dict, group: str) -> list[GtEntry]:
+    """Ground-truth entries under a group, TODO markers excluded."""
+    out: list[GtEntry] = []
+    for entry in truth.get(group) or []:
+        if not isinstance(entry, dict):
+            continue
+        code = entry.get("code")
+        if not code or is_todo(code):
+            continue
+        soc = entry.get("soc")
+        try:
+            weight = float(entry.get("weight", 1.0))
+        except (TypeError, ValueError):
+            weight = 1.0
+        out.append(
+            GtEntry(
+                code=code,
+                soc=None if (not soc or is_todo(soc)) else soc,
+                weight=weight,
+            )
+        )
+    return out
+
+
 def codes_in(truth: dict, group: str) -> set[str]:
-    """Liability codes listed under a ground-truth group, TODO markers excluded."""
-    return {
-        entry["code"]
-        for entry in (truth.get(group) or [])
-        if isinstance(entry, dict)
-        and entry.get("code")
-        and not is_todo(entry["code"])
-    }
+    """Just the endpoint codes under a group, for set-level reporting."""
+    return {e.code for e in entries_in(truth, group)}
 
 
 def pct(numerator: float, denominator: float) -> float | None:
@@ -100,20 +144,65 @@ def fmt_pct(value: float | None) -> str:
 # ------------------------------------------------------------------- vocabulary
 
 
-def load_taxonomy() -> tuple[set[str], set[str]]:
-    """Return (all codes, mandatory codes) from the single source of truth."""
-    if not TAXONOMY_PATH.exists():
-        return set(), set()
-    data = load_yaml(TAXONOMY_PATH)
-    codes, mandatory = set(), set()
-    for entry in data.get("liabilities") or []:
-        code = entry.get("code")
-        if not code or is_todo(code):
-            continue
-        codes.add(code)
-        if entry.get("mandatory"):
-            mandatory.add(code)
-    return codes, mandatory
+@dataclass(frozen=True)
+class Vocabulary:
+    """The three axes, loaded from their own source files.
+
+    endpoints      axis 1, from liability_taxonomy.yaml `endpoints[].code`
+    mandatory      endpoints that must appear in every dossier
+    soc_required   endpoints whose `soc_hint` is `required`
+    socs           axis 2, from meddra_soc.yaml; empty disables SOC validation,
+                   because MedDRA is licensed and this repo ships none of it
+
+    Axis 3 (aop_ids) has no local vocabulary: AOP-Wiki is the registry, and an ID
+    is cited rather than defined here, so there is nothing to validate against.
+    """
+
+    endpoints: frozenset[str] = frozenset()
+    mandatory: frozenset[str] = frozenset()
+    soc_required: frozenset[str] = frozenset()
+    socs: frozenset[str] = frozenset()
+
+    @property
+    def validates_endpoints(self) -> bool:
+        return bool(self.endpoints)
+
+    @property
+    def validates_socs(self) -> bool:
+        return bool(self.socs)
+
+
+def load_vocabulary() -> Vocabulary:
+    endpoints: set[str] = set()
+    mandatory: set[str] = set()
+    soc_required: set[str] = set()
+
+    if TAXONOMY_PATH.exists():
+        data = load_yaml(TAXONOMY_PATH)
+        for entry in data.get("endpoints") or []:
+            code = entry.get("code")
+            if not code or is_todo(code):
+                continue
+            endpoints.add(code)
+            if entry.get("mandatory"):
+                mandatory.add(code)
+            if entry.get("soc_hint") == "required":
+                soc_required.add(code)
+
+    socs: set[str] = set()
+    if SOC_PATH.exists():
+        socs = {
+            s
+            for s in (load_yaml(SOC_PATH).get("socs") or [])
+            if isinstance(s, str) and s and not is_todo(s)
+        }
+
+    return Vocabulary(
+        endpoints=frozenset(endpoints),
+        mandatory=frozenset(mandatory),
+        soc_required=frozenset(soc_required),
+        socs=frozenset(socs),
+    )
 
 
 # ----------------------------------------------------------------------- runners
@@ -197,17 +286,25 @@ class RunScore:
     schema_errors: list[str] = field(default_factory=list)
 
     declined: bool = False
+    # Endpoint-code sets, used for consistency scoring and the review pile.
     flagged: set[str] = field(default_factory=set)       # status == signal
     no_evidence: set[str] = field(default_factory=set)
     against: set[str] = field(default_factory=set)
     not_assessed: set[str] = field(default_factory=set)
     confidence_by_code: dict[str, str | None] = field(default_factory=dict)
+    # Full (endpoint, soc) pairs per status, used for ground-truth matching so an
+    # answer key can be as precise as it likes on the organ axis.
+    pairs_by_status: dict[str, list[tuple[str, str | None]]] = field(
+        default_factory=dict
+    )
 
     n_claims: int = 0
     n_valid_claims: int = 0
     citation_issues: list[CitationIssue] = field(default_factory=list)
 
     unknown_codes: set[str] = field(default_factory=set)
+    unknown_socs: set[str] = field(default_factory=set)
+    missing_required_soc: set[str] = field(default_factory=set)
     missing_mandatory: set[str] = field(default_factory=set)
     unverified_guideline_refs: int = 0
     guideline_ref_violations: list[str] = field(default_factory=list)
@@ -297,12 +394,7 @@ def score_citations(dossier: dict, run: RunScore) -> None:
             run.n_valid_claims += 1
 
 
-def score_liabilities(
-    dossier: dict,
-    run: RunScore,
-    known_codes: set[str],
-    mandatory_codes: set[str],
-) -> None:
+def score_liabilities(dossier: dict, run: RunScore, vocab: Vocabulary) -> None:
     seen: set[str] = set()
     buckets = {
         SIGNAL: run.flagged,
@@ -316,14 +408,24 @@ def score_liabilities(
         status = item.get("status")
         if not code:
             continue
+        soc = item.get("soc") or None
+
         seen.add(code)
-        if known_codes and code not in known_codes:
+        if vocab.validates_endpoints and code not in vocab.endpoints:
             run.unknown_codes.add(code)
+        if soc and vocab.validates_socs and soc not in vocab.socs:
+            run.unknown_socs.add(soc)
+        # The organ axis carries the content for some endpoints; without a SOC the
+        # entry says almost nothing, so flag it rather than score it as complete.
+        if code in vocab.soc_required and not soc:
+            run.missing_required_soc.add(code)
+
         if status in buckets:
             buckets[status].add(code)
+            run.pairs_by_status.setdefault(status, []).append((code, soc))
         run.confidence_by_code[code] = item.get("confidence")
 
-    run.missing_mandatory = mandatory_codes - seen
+    run.missing_mandatory = set(vocab.mandatory) - seen
 
 
 def score_guideline_refs(dossier: dict, run: RunScore) -> None:
@@ -351,12 +453,7 @@ def detect_decline(dossier: dict) -> bool:
     )
 
 
-def score_run(
-    path: Path,
-    known_codes: set[str],
-    mandatory_codes: set[str],
-    validator: Any | None,
-) -> RunScore:
+def score_run(path: Path, vocab: Vocabulary, validator: Any | None) -> RunScore:
     run = RunScore(path=path)
     try:
         dossier = load_json(path)
@@ -372,7 +469,7 @@ def score_run(
         ]
 
     run.declined = detect_decline(dossier)
-    score_liabilities(dossier, run, known_codes, mandatory_codes)
+    score_liabilities(dossier, run, vocab)
     score_citations(dossier, run)
     score_guideline_refs(dossier, run)
     return run
@@ -389,12 +486,17 @@ class CaseResult:
     runs: list[RunScore] = field(default_factory=list)
     skip_reason: str | None = None
 
+    expected_entries: list[GtEntry] = field(default_factory=list)
+    absent_entries: list[GtEntry] = field(default_factory=list)
+    acceptable_entries: list[GtEntry] = field(default_factory=list)
     expected_codes: set[str] = field(default_factory=set)
     absent_codes: set[str] = field(default_factory=set)
     acceptable_extra: set[str] = field(default_factory=set)
     weights: dict[str, float] = field(default_factory=dict)
     unscored_notes: list[str] = field(default_factory=list)
     unknown_gt_codes: dict[str, list[str]] = field(default_factory=dict)
+    unknown_gt_socs: dict[str, list[str]] = field(default_factory=dict)
+    missed_labels: list[str] = field(default_factory=list)
 
     recall_per_run: list[float] = field(default_factory=list)
     weighted_recall_per_run: list[float] = field(default_factory=list)
@@ -467,8 +569,7 @@ def score_case(
     truth: dict,
     runner: Runner,
     runs_per_case: int,
-    known_codes: set[str],
-    mandatory_codes: set[str],
+    vocab: Vocabulary,
     validator: Any | None,
 ) -> CaseResult:
     case_id = case["case_id"]
@@ -484,9 +585,7 @@ def score_case(
         result.skip_reason = f"no saved runs under runs/{case_id}/"
         return result
 
-    result.runs = [
-        score_run(p, known_codes, mandatory_codes, validator) for p in paths
-    ]
+    result.runs = [score_run(p, vocab, validator) for p in paths]
     score_consistency(result)
 
     # Scope-guard cases are pass/fail on the decline, not recall.
@@ -495,26 +594,33 @@ def score_case(
         result.decline_correct = bool(usable) and all(r.declined for r in usable)
         return result
 
-    # Codes are read, and checked against the taxonomy, before the `verified` gate,
-    # so a draft answer key still gets told about codes that don't exist yet.
-    result.expected_codes = codes_in(truth, "expected_liabilities")
-    result.absent_codes = codes_in(truth, "absent_liabilities")
-    result.acceptable_extra = codes_in(truth, "acceptable_extra_flags")
-    result.weights = {
-        e["code"]: float(e.get("weight", 1.0))
-        for e in (truth.get("expected_liabilities") or [])
-        if e.get("code") and not is_todo(e["code"])
-    }
+    # Entries are read, and checked against the vocabulary, before the `verified`
+    # gate, so a draft answer key still gets told about codes that don't exist yet.
+    result.expected_entries = entries_in(truth, "expected_liabilities")
+    result.absent_entries = entries_in(truth, "absent_liabilities")
+    result.acceptable_entries = entries_in(truth, "acceptable_extra_flags")
+    result.expected_codes = {e.code for e in result.expected_entries}
+    result.absent_codes = {e.code for e in result.absent_entries}
+    result.acceptable_extra = {e.code for e in result.acceptable_entries}
+    result.weights = {e.code: e.weight for e in result.expected_entries}
 
-    if known_codes:
-        for group, codes in (
-            ("expected_liabilities", result.expected_codes),
-            ("absent_liabilities", result.absent_codes),
-            ("acceptable_extra_flags", result.acceptable_extra),
-        ):
-            unknown = sorted(codes - known_codes)
+    groups = (
+        ("expected_liabilities", result.expected_entries),
+        ("absent_liabilities", result.absent_entries),
+        ("acceptable_extra_flags", result.acceptable_entries),
+    )
+    if vocab.validates_endpoints:
+        for group, entries in groups:
+            unknown = sorted({e.code for e in entries} - vocab.endpoints)
             if unknown:
                 result.unknown_gt_codes[group] = unknown
+    if vocab.validates_socs:
+        for group, entries in groups:
+            unknown = sorted(
+                {e.soc for e in entries if e.soc} - vocab.socs
+            )
+            if unknown:
+                result.unknown_gt_socs[group] = unknown
 
     if not result.verified:
         result.skip_reason = (
@@ -526,46 +632,89 @@ def score_case(
     # meaningfully: an expected code no dossier can emit depresses recall with no
     # visible cause, and an absent code that can never be flagged silently inflates
     # precision. Refuse rather than produce the number.
-    blocking = {
-        group: codes
-        for group, codes in result.unknown_gt_codes.items()
-        if group in {"expected_liabilities", "absent_liabilities"}
-    }
+    blocking: dict[str, list[str]] = {}
+    for axis, found in (
+        ("liability_taxonomy.yaml", result.unknown_gt_codes),
+        ("meddra_soc.yaml", result.unknown_gt_socs),
+    ):
+        for group, values in found.items():
+            if group in {"expected_liabilities", "absent_liabilities"}:
+                blocking.setdefault(f"{group} ({axis})", []).extend(values)
     if blocking:
-        detail = "; ".join(f"{g}: {c}" for g, c in sorted(blocking.items()))
+        detail = "; ".join(f"{g}: {sorted(v)}" for g, v in sorted(blocking.items()))
         result.skip_reason = (
-            "ground truth references liability codes absent from "
-            f"liability_taxonomy.yaml ({detail}) — add them to the taxonomy, or "
-            "map them to existing codes, before marking this case verified"
+            f"ground truth references values absent from the vocabulary ({detail}) "
+            "— add them, or map them to existing values, before marking this case "
+            "verified"
         )
         return result
 
-    overlap = result.expected_codes & result.absent_codes
+    # Two expected entries with the same (endpoint, SOC) pair would both be
+    # satisfied by one flag, so recall would count a single finding twice. This
+    # happens when several organ-specific expectations share an endpoint —
+    # target_organ_toxicity especially — and their SOCs are not filled in yet.
+    dupes = sorted(
+        {
+            GtEntry(e.code, e.soc).label
+            for e in result.expected_entries
+            if sum(
+                1
+                for other in result.expected_entries
+                if (other.code, other.soc) == (e.code, e.soc)
+            )
+            > 1
+        }
+    )
+    if dupes:
+        result.skip_reason = (
+            f"ground truth has duplicate expectations {dupes} — one dossier flag "
+            "would satisfy several of them and recall would count it more than "
+            "once. Give each entry a distinct `soc`, or merge them"
+        )
+        return result
+
+    # Contradiction is checked on the full (endpoint, SOC) pair, so the same
+    # endpoint may legitimately be expected for one organ and absent for another.
+    expected_pairs = {(e.code, e.soc) for e in result.expected_entries}
+    absent_pairs = {(e.code, e.soc) for e in result.absent_entries}
+    overlap = expected_pairs & absent_pairs
     if overlap:
         result.skip_reason = (
             "ground truth contradicts itself: "
-            f"{sorted(overlap)} listed as both expected and absent"
+            f"{sorted(GtEntry(c, s).label for c, s in overlap)} listed as both "
+            "expected and absent"
         )
         return result
 
     for run in result.usable_runs:
-        if result.expected_codes:
-            hits = result.expected_codes & run.flagged
-            result.recall_per_run.append(len(hits) / len(result.expected_codes))
+        signals = run.pairs_by_status.get(SIGNAL, [])
+        no_ev = run.pairs_by_status.get(NO_EVIDENCE, [])
 
-            total_w = sum(result.weights.values()) or 1.0
-            hit_w = sum(result.weights.get(c, 1.0) for c in hits)
-            result.weighted_recall_per_run.append(hit_w / total_w)
+        if result.expected_entries:
+            hits = [e for e in result.expected_entries if e.matched_by(signals)]
+            result.recall_per_run.append(len(hits) / len(result.expected_entries))
+
+            total_w = sum(e.weight for e in result.expected_entries) or 1.0
+            result.weighted_recall_per_run.append(
+                sum(e.weight for e in hits) / total_w
+            )
 
             # An expected liability answered with `no_evidence_found` is a miss, but
             # a different kind of miss than silence. Count it separately.
             result.expected_but_no_evidence.append(
-                len(result.expected_codes & run.no_evidence)
+                sum(1 for e in result.expected_entries if e.matched_by(no_ev))
+            )
+            result.missed_labels = sorted(
+                e.label for e in result.expected_entries if not e.matched_by(signals)
             )
 
-        result.false_alarms_per_run.append(len(result.absent_codes & run.flagged))
+        result.false_alarms_per_run.append(
+            sum(1 for e in result.absent_entries if e.matched_by(signals))
+        )
 
         # Neither expected nor declared absent nor pre-accepted: human review.
+        # Kept at endpoint level: the eval cannot adjudicate an organ it was never
+        # told about, so a code in no list goes to a person whatever its SOC.
         for code in (
             run.flagged
             - result.expected_codes
@@ -636,13 +785,13 @@ def render_report(results: list[CaseResult], meta: dict) -> str:
         )
         lines.append("")
 
-    bad_codes = [r for r in results if r.unknown_gt_codes]
-    if bad_codes:
+    bad_vocab = [r for r in results if r.unknown_gt_codes or r.unknown_gt_socs]
+    if bad_vocab:
         lines.append(
-            f"> **{len(bad_codes)} case(s) reference liability codes that are not in "
-            "`liability_taxonomy.yaml`.** A verified case is not scored at all until "
-            "they are added or remapped, since a code no dossier can emit would "
-            "silently depress recall."
+            f"> **{len(bad_vocab)} case(s) reference endpoint codes or SOC values "
+            "that are not in the vocabulary.** A verified case is not scored at all "
+            "until they are added or remapped, since a value no dossier can emit "
+            "would silently depress recall."
         )
         lines.append("")
 
@@ -653,15 +802,18 @@ def render_report(results: list[CaseResult], meta: dict) -> str:
         lines.append("")
         if r.skip_reason:
             lines.append(f"- **Skipped scoring:** {r.skip_reason}")
-        if r.unknown_gt_codes:
+        for found, source, axis in (
+            (r.unknown_gt_codes, "liability_taxonomy.yaml", "endpoint codes"),
+            (r.unknown_gt_socs, "meddra_soc.yaml", "SOC values"),
+        ):
+            if not found:
+                continue
+            lines.append(f"- **Ground-truth {axis} not in `{source}`:**")
+            for group, values in sorted(found.items()):
+                lines.append(f"  - `{group}`: {values}")
             lines.append(
-                "- **Ground-truth codes not in `liability_taxonomy.yaml`:**"
-            )
-            for group, codes in sorted(r.unknown_gt_codes.items()):
-                lines.append(f"  - `{group}`: {codes}")
-            lines.append(
-                "  - Add them to the taxonomy, or map them to existing codes. A code "
-                "no dossier can emit will never be matched."
+                "  - Add them, or map them to existing values. A value no dossier "
+                "can emit will never be matched."
             )
         if not r.runs:
             lines.append("")
@@ -686,6 +838,8 @@ def render_report(results: list[CaseResult], meta: dict) -> str:
                     "- Expected liabilities answered `no_evidence_found`: "
                     f"{r.expected_but_no_evidence} — a miss, but the skill did look"
                 )
+            if r.missed_labels:
+                lines.append(f"- Missed in the last run: {r.missed_labels}")
         if r.absent_codes:
             lines.append(
                 f"- False alarms: {r.total_false_alarms} "
@@ -723,13 +877,24 @@ def render_report(results: list[CaseResult], meta: dict) -> str:
                 )
             if run.missing_mandatory:
                 hard_rule_notes.append(
-                    f"`{run.path.name}`: mandatory liabilities absent from the "
+                    f"`{run.path.name}`: mandatory endpoints absent from the "
                     f"dossier — {sorted(run.missing_mandatory)}"
                 )
             if run.unknown_codes:
                 hard_rule_notes.append(
-                    f"`{run.path.name}`: codes not in the taxonomy — "
+                    f"`{run.path.name}`: endpoint codes not in the taxonomy — "
                     f"{sorted(run.unknown_codes)}"
+                )
+            if run.unknown_socs:
+                hard_rule_notes.append(
+                    f"`{run.path.name}`: SOC values not in meddra_soc.yaml — "
+                    f"{sorted(run.unknown_socs)}"
+                )
+            if run.missing_required_soc:
+                hard_rule_notes.append(
+                    f"`{run.path.name}`: endpoints needing a SOC but given none — "
+                    f"{sorted(run.missing_required_soc)} (the organ axis carries "
+                    "the content for these)"
                 )
             if run.schema_errors:
                 hard_rule_notes.append(
@@ -779,9 +944,13 @@ def results_to_json(results: list[CaseResult], meta: dict) -> dict:
                 "skip_reason": r.skip_reason,
                 "n_runs_loaded": len(r.usable_runs),
                 "n_runs_found": len(r.runs),
+                "expected_liabilities": [e.label for e in r.expected_entries],
+                "absent_liabilities": [e.label for e in r.absent_entries],
                 "expected_codes": sorted(r.expected_codes),
                 "absent_codes": sorted(r.absent_codes),
                 "unknown_ground_truth_codes": r.unknown_gt_codes,
+                "unknown_ground_truth_socs": r.unknown_gt_socs,
+                "missed_labels_last_run": r.missed_labels,
                 "recall_per_run": r.recall_per_run,
                 "mean_recall": r.mean_recall,
                 "mean_weighted_recall": r.mean_weighted_recall,
@@ -803,6 +972,10 @@ def results_to_json(results: list[CaseResult], meta: dict) -> dict:
                         "no_evidence_found": sorted(run.no_evidence),
                         "evidence_against_risk": sorted(run.against),
                         "not_assessed": sorted(run.not_assessed),
+                        "pairs_by_status": {
+                            status: [list(p) for p in pairs]
+                            for status, pairs in run.pairs_by_status.items()
+                        },
                         "n_claims": run.n_claims,
                         "n_valid_claims": run.n_valid_claims,
                         "citation_validity": run.citation_validity,
@@ -811,6 +984,8 @@ def results_to_json(results: list[CaseResult], meta: dict) -> dict:
                             for i in run.citation_issues
                         ],
                         "unknown_codes": sorted(run.unknown_codes),
+                        "unknown_socs": sorted(run.unknown_socs),
+                        "missing_required_soc": sorted(run.missing_required_soc),
                         "missing_mandatory": sorted(run.missing_mandatory),
                         "unverified_guideline_refs": run.unverified_guideline_refs,
                         "guideline_ref_violations": run.guideline_ref_violations,
@@ -875,11 +1050,18 @@ def main(argv: list[str] | None = None) -> int:
     if not cases:
         sys.exit("no cases to run")
 
-    known_codes, mandatory_codes = load_taxonomy()
-    if not known_codes:
+    vocab = load_vocabulary()
+    if not vocab.validates_endpoints:
         print(
-            "note: no liability codes found in references/liability_taxonomy.yaml; "
-            "code validation is disabled",
+            "note: no endpoint codes found in references/liability_taxonomy.yaml; "
+            "endpoint validation is disabled",
+            file=sys.stderr,
+        )
+    if not vocab.validates_socs:
+        print(
+            "note: references/meddra_soc.yaml has no SOC list (MedDRA is licensed "
+            "and is not shipped here); SOC validation is disabled and `soc` is "
+            "accepted as free text",
             file=sys.stderr,
         )
 
@@ -897,15 +1079,7 @@ def main(argv: list[str] | None = None) -> int:
         if not gt_path.exists():
             print(f"note: no ground truth at {gt_path}", file=sys.stderr)
         results.append(
-            score_case(
-                case,
-                truth,
-                runner,
-                runs_per_case,
-                known_codes,
-                mandatory_codes,
-                validator,
-            )
+            score_case(case, truth, runner, runs_per_case, vocab, validator)
         )
 
     timestamp = _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -913,7 +1087,9 @@ def main(argv: list[str] | None = None) -> int:
         "timestamp": timestamp,
         "runner": args.runner,
         "runs_per_case": runs_per_case,
-        "taxonomy_codes_known": len(known_codes),
+        "endpoint_codes_known": len(vocab.endpoints),
+        "soc_values_known": len(vocab.socs),
+        "soc_validation_enabled": vocab.validates_socs,
         "schema_validated": validator is not None,
     }
 

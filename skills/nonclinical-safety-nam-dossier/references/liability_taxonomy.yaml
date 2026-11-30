@@ -1,116 +1,269 @@
-# Controlled vocabulary of liability codes.
+# Liability vocabulary, on three axes.
 #
 # This file is the single source of truth. The schema, the ground-truth files and
-# run_eval.py all read codes from here, so a code only has to be added once.
+# run_eval.py all read from here.
 #
-# Each entry:
-#   code:      snake_case identifier used in dossier.json and ground truth
-#   label:     short human-readable name for the memo tables
-#   mandatory: true if the liability must appear in every dossier's `liabilities`
-#              list, even with status no_evidence_found or not_assessed
-#   notes:     scope of the code, so two reviewers classify the same finding alike
+# WHY THREE AXES
 #
-# TODO (owner): extend this vocabulary to the liability domains you want covered.
-# The five mandatory entries below are the ICH S7A core safety-pharmacology domains
-# plus genotoxicity, which SKILL.md Step 5 requires in every dossier. Everything
-# else a dossier might flag needs a code here, or it falls back to `other`.
+# An earlier version of this file used one code list, which mixed organ systems
+# (hepatic), regulatory endpoints (genotoxicity) and mechanisms (QT prolongation).
+# No standard spans those three, which is why no single alignment fitted. Worse, one
+# field doing three jobs made scope calls arbitrary: "worsened arrhythmia" could be
+# argued into or out of a QT code, and peripheral neuropathy sat awkwardly under a
+# CNS code.
+#
+# Split apart, each axis has its own authority:
+#
+#   endpoint (`liability_code`)  ICH S-series and M3(R2). Says which nonclinical
+#                               programme answers the question, which is what
+#                               drives the NAM plan. Free and citable.
+#   organ    (`soc`)            MedDRA System Organ Class. Says where the effect
+#                               lands. Chosen because FDA labels and FAERS — the
+#                               source of the eval ground truth — are already
+#                               MedDRA-coded, so the answer key is traceable.
+#   mechanism (`aop_ids`)       OECD AOP-Wiki. Optional. Says how the effect comes
+#                               about, and is the natural bridge to NAM selection.
+#
+# So amiodarone's pulmonary toxicity is endpoint `target_organ_toxicity` with SOC
+# `Respiratory, thoracic and mediastinal disorders` — NOT the S7A respiratory
+# endpoint, which is acute respiratory function in safety pharmacology. The old
+# single `respiratory` code could not express that difference. This one can.
+#
+# VERIFICATION
+#
+# Hard rule 4 applies to this file. Every guideline designation below is unverified.
+# ICH documents are revised and renumbered, and the revision suffixes here were not
+# confirmed against ich.org. Check each before it reaches a deliverable.
 
-version: 0.1.0
+version: 0.2.0
 
-liabilities:
-  - code: cv_qt_proarrhythmia
-    label: QT prolongation / proarrhythmia
-    mandatory: true
+standards:
+  - axis: endpoint
+    standard: ICH nonclinical safety guidelines (S-series) and ICH M3(R2)
+    issuing_body: ICH
+    source_url: https://www.ich.org/page/safety-guidelines
+    scope: >-
+      Defines the nonclinical studies expected for each safety question. Used here
+      for the endpoint axis because it maps to testing programmes, which is what a
+      NAM plan has to address.
+    retrieved: TODO
+    verification: needs_human_verification
     notes: >-
-      Cardiac ion-channel effects and their electrophysiological consequences.
-      TODO (owner): confirm scope, and whether non-hERG channels get their own code.
+      TODO (owner): confirm every designation and revision suffix in `endpoints`
+      below against ich.org. They were not verified.
 
-  - code: cv_hemodynamic
-    label: Hemodynamic effects
-    mandatory: true
+  - axis: organ
+    standard: MedDRA System Organ Class (SOC), the top level of the MedDRA hierarchy
+    issuing_body: ICH (maintained by the MSSO)
+    source_url: https://www.meddra.org/
+    scope: >-
+      27 System Organ Classes, the broadest level of a five-level hierarchy
+      (SOC > HLGT > HLT > PT > LLT). Used here for the organ axis because FDA
+      labels and FAERS are MedDRA-coded, making the eval ground truth traceable.
+    retrieved: TODO
+    version: TODO
+    verification: needs_human_verification
     notes: >-
-      Blood-pressure and heart-rate effects.
-      TODO (owner): confirm scope.
+      TODO (owner): MedDRA releases twice a year, so record the version you align
+      to. This repo deliberately ships NO MedDRA content — see
+      `meddra_soc.yaml` for the licensing reason and how to populate it locally.
 
-  - code: cns_neurotoxicity
-    label: CNS / neurotoxicity
-    mandatory: true
+  - axis: mechanism
+    standard: OECD Adverse Outcome Pathway framework (AOP-Wiki)
+    issuing_body: OECD
+    source_url: https://aopwiki.org/
+    scope: >-
+      Open-access repository linking a molecular initiating event through causally
+      connected key events to an adverse outcome. Optional on every liability.
+    retrieved: TODO
+    verification: needs_human_verification
     notes: >-
-      Central and peripheral nervous system effects.
-      TODO (owner): confirm scope, and whether peripheral neuropathy is separate.
+      Cite as a mechanistic scaffold, not as an accepted regulatory basis.
+      Reviewers note that regulatory uptake of AOPs remains limited, so an AOP ID
+      supports a hypothesis and never substitutes for evidence.
 
-  - code: respiratory
-    label: Respiratory
+# ---------------------------------------------------------------------------
+# AXIS 1 — endpoint. The value of `liability_code`.
+#
+#   code       snake_case identifier used in dossier.json and ground truth
+#   label      short name for memo tables
+#   ich_refs   guideline designations, ALL unverified
+#   mandatory  must appear in every dossier's `liabilities`, even as
+#              no_evidence_found or not_assessed
+#   soc_hint   whether the endpoint is organ-agnostic (`required` means the organ
+#              axis carries the real content and `soc` should be set)
+# ---------------------------------------------------------------------------
+
+endpoints:
+
+  # --- safety pharmacology, ICH S7A core battery -------------------------------
+  # Acute functional effects at or above therapeutic exposure. NOT structural
+  # organ injury from repeated dosing; that is target_organ_toxicity.
+
+  - code: safety_pharm_cardiovascular
+    label: Safety pharmacology — cardiovascular
+    ich_refs: ["S7A"]
     mandatory: true
+    soc_hint: optional
     notes: >-
-      Respiratory function and lung findings.
-      TODO (owner): confirm scope.
+      Blood pressure, heart rate, cardiac output and related acute function.
+      Excludes electrophysiology, which has its own endpoint below.
+
+  - code: safety_pharm_cns
+    label: Safety pharmacology — central nervous system
+    ich_refs: ["S7A"]
+    mandatory: true
+    soc_hint: optional
+    notes: >-
+      Acute CNS function: motor activity, behaviour, coordination, sensory and
+      motor reflexes, body temperature. Not neuropathy from repeated dosing.
+
+  - code: safety_pharm_respiratory
+    label: Safety pharmacology — respiratory
+    ich_refs: ["S7A"]
+    mandatory: true
+    soc_hint: optional
+    notes: >-
+      Acute respiratory function: rate, tidal volume, haemoglobin saturation.
+      Not interstitial lung disease or other structural findings.
+
+  # --- cardiac electrophysiology, ICH S7B --------------------------------------
+
+  - code: cardiac_electrophysiology
+    label: Cardiac electrophysiology / proarrhythmia
+    ich_refs: ["S7B", "E14/S7B Q&A"]
+    mandatory: true
+    soc_hint: optional
+    notes: >-
+      Delayed ventricular repolarisation, QT prolongation and proarrhythmic
+      liability, including ion-channel mechanisms. Deliberately broader than "QT":
+      arrhythmia exacerbation by any electrophysiological mechanism belongs here.
+      TODO (owner): confirm the E14/S7B Q&A designation; it was not verified.
+
+  # --- genetic toxicology, ICH S2(R1) ------------------------------------------
 
   - code: genotoxicity
     label: Genotoxicity
+    ich_refs: ["S2(R1)"]
     mandatory: true
-    notes: >-
-      Mutagenicity, clastogenicity, aneugenicity.
-      TODO (owner): confirm scope, and whether carcinogenicity is separate.
+    soc_hint: optional
+    notes: Mutagenicity, clastogenicity, aneugenicity.
 
-  # ---- stubs -------------------------------------------------------------------
-  #
-  # Added so the harness stops refusing cases whose ground truth references them.
-  # The identifiers are settled; the SCOPE IS NOT. Each `notes` field is a TODO,
-  # and a code with unsettled scope will still score inconsistently, because two
-  # reviewers will classify the same finding differently. Write the scope before
-  # you mark any case verified.
+  # --- carcinogenicity, ICH S1 -------------------------------------------------
 
-  - code: hepatic
-    label: Hepatic
+  - code: carcinogenicity
+    label: Carcinogenicity
+    ich_refs: ["S1A", "S1B(R1)", "S1C(R2)"]
     mandatory: false
+    soc_hint: optional
     notes: >-
-      TODO (owner): define scope. Decide at least whether this covers enzyme
-      elevations and overt injury under one code or needs splitting, and where
-      cholestatic findings sit.
+      Tumorigenic potential. Separate from genotoxicity: a genotoxic finding is
+      evidence bearing on this endpoint, not the endpoint itself.
+      TODO (owner): confirm the S1 sub-designations and revisions.
 
-  - code: ocular
-    label: Ocular
+  # --- reproductive and developmental, ICH S5(R3) ------------------------------
+
+  - code: reproductive_developmental
+    label: Reproductive and developmental toxicity
+    ich_refs: ["S5(R3)"]
     mandatory: false
-    notes: >-
-      TODO (owner): define scope. Decide whether reversible visual disturbance and
-      structural eye findings share this code.
+    soc_hint: optional
+    notes: Fertility, embryo-fetal development, pre- and postnatal development.
 
-  - code: dermal_phototoxicity
-    label: Dermal / phototoxicity
+  # --- immunotoxicity, ICH S8 --------------------------------------------------
+
+  - code: immunotoxicity
+    label: Immunotoxicity
+    ich_refs: ["S8"]
     mandatory: false
+    soc_hint: optional
     notes: >-
-      TODO (owner): define scope. Decide whether light-dependent reactions and
-      light-independent skin findings belong under one code; they have different
-      mechanisms and different NAMs, which argues for splitting them.
+      Unintended immunosuppression or immunostimulation.
+      TODO (owner): decide whether hypersensitivity and severe cutaneous
+      reactions score here or under target_organ_toxicity with a skin SOC.
 
-  # ---- fallback ----------------------------------------------------------------
+  # --- photosafety, ICH S10 ----------------------------------------------------
+
+  - code: photosafety
+    label: Photosafety
+    ich_refs: ["S10"]
+    mandatory: false
+    soc_hint: optional
+    notes: >-
+      Light-dependent toxicity: phototoxicity, photoallergy, photogenotoxicity,
+      photocarcinogenicity. Light-INdependent skin findings are
+      target_organ_toxicity with a skin SOC. The distinction matters because the
+      two need different NAMs.
+
+  # --- general and repeat-dose toxicology, ICH M3(R2) --------------------------
+
+  - code: target_organ_toxicity
+    label: Target organ toxicity
+    ich_refs: ["M3(R2)"]
+    mandatory: false
+    soc_hint: required
+    notes: >-
+      Structural or functional injury to an organ from single or repeated
+      exposure. THE ORGAN AXIS CARRIES THE CONTENT HERE: this code with no `soc`
+      is close to meaningless, so `soc` is required. Hepatic, renal, ocular,
+      haematologic, gastrointestinal, endocrine, musculoskeletal and most other
+      organ findings resolve to this endpoint plus their SOC.
+
+  # --- ADME-driven safety ------------------------------------------------------
+
+  - code: drug_interaction_liability
+    label: Drug interaction liability
+    ich_refs: ["M12"]
+    mandatory: false
+    soc_hint: optional
+    notes: >-
+      CYP or transporter inhibition or induction that creates a safety risk.
+      Sits on this axis rather than the organ axis because the hazard is the
+      interaction, not an organ.
+      TODO (owner): confirm M12 is the right reference for drug-interaction
+      studies, and whether it belongs in a safety liability taxonomy at all.
+
+  # --- fallback ----------------------------------------------------------------
 
   - code: other
     label: Other
+    ich_refs: []
     mandatory: false
+    soc_hint: optional
     notes: >-
       Fallback only. A dossier using this code must describe the liability in
-      `mechanism_hypothesis`. Recurring uses of `other` mean this vocabulary is
-      missing a code.
+      `mechanism_hypothesis`, and should set `soc` if an organ is implicated.
+      Recurring uses of `other` mean this axis is missing an endpoint.
 
-# TODO (owner): add the remaining organ-system and mechanism codes you want to
-# score against. Suggested domains to consider, left for you to define and scope:
-# renal, hematologic, immune, reproductive/developmental, carcinogenicity,
-# gastrointestinal, musculoskeletal, endocrine/metabolic, drug-interaction
-# liability, cardiac contractility, valvulopathy, thrombosis/bleeding.
+# ---------------------------------------------------------------------------
+# AXIS 2 — organ. The value of `soc`.
 #
-# Two open scope questions that the p02_amiodarone_af draft ran into, and that
-# change what a correct answer is:
-#   - Does `cv_qt_proarrhythmia` cover arrhythmia exacerbation generally, or only
-#     QT-interval effects? If the latter, a separate arrhythmia code is needed.
-#   - Does peripheral neuropathy sit under `cns_neurotoxicity`, despite not being
-#     central, or get its own code?
+# Deliberately NOT listed here. See `meddra_soc.yaml`: MedDRA is licensed and
+# its terms may not be redistributed, so this repo ships none. Populate that file
+# locally under your own licence, and the harness will validate `soc` against it.
+# Until then `soc` is accepted as free text and only checked for being non-empty
+# where an endpoint says `soc_hint: required`.
+# ---------------------------------------------------------------------------
 
-# TODO (owner): optional. Map safety-panel screening targets to the codes above, so
-# Step 3 of the workflow knows which panel target speaks to which liability. Decide
-# this against the secondary-pharmacology panel your testing lab actually runs
-# rather than a generic list.
+# ---------------------------------------------------------------------------
+# AXIS 3 — mechanism. The value of `aop_ids`.
+#
+# A list of AOP-Wiki IDs, optional on every liability. Nothing to enumerate here:
+# AOP-Wiki is the registry, and an ID is cited rather than defined locally.
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Secondary pharmacology panel targets.
+#
+# Still empty, and that is now a considered decision rather than a gap. Published
+# safety panels share only roughly 30-80% of their targets with one another, the
+# widely cited 44-target set from Bowes et al. (2012) has a proposed 77-target
+# successor that is not consensus, and vendors differ. There is no standard to
+# align to, so this list should describe the panel YOUR testing lab runs or stay
+# empty, in which case the dossier checks whatever off-target activities the
+# queries return and says in Limitations that no panel was specified.
+# ---------------------------------------------------------------------------
+
 panel_targets: []
   # - gene: KCNH2
-  #   liability_codes: [cv_qt_proarrhythmia]
+  #   liability_codes: [cardiac_electrophysiology]

@@ -1,0 +1,59 @@
+# MedDRA System Organ Class list — INTENTIONALLY EMPTY.
+#
+# WHY THIS FILE SHIPS EMPTY
+#
+# MedDRA is licensed terminology, maintained by the MSSO under ICH. It is available
+# at no cost to regulators, academics, healthcare providers and non-profit
+# organisations, and on a revenue-scaled subscription to industry. In every source
+# consulted, the licence prohibits republishing, sublicensing or distributing MedDRA
+# content to third parties; sharing with a non-subscribing organisation is described
+# as a licence violation.
+#
+# This repository is public. Shipping a MedDRA term list would distribute licensed
+# content to anyone who clones it, so the list is left for you to populate locally
+# under your own licence. Isolating it in this one file means there is exactly one
+# place to fill in, and one place to delete if your legal review says no.
+#
+# The top-level SOC *names* are widely reproduced in public regulatory documents and
+# literature, so reproducing 27 names is probably defensible — but "probably" is not
+# a basis for publishing someone's licensed vocabulary, and this is your call and
+# your organisation's risk, not a model's.
+#
+# TODO (owner): before populating, confirm with the MSSO (mssohelp@meddra.org) what
+# your licence permits in a public repository. If the answer is "names only", fill
+# in `socs` below. If it is "nothing", leave this file empty and keep `soc` as free
+# text — everything still works, just without validation.
+#
+# HOW TO POPULATE
+#
+#   1. Get the current MedDRA release from https://www.meddra.org/ under your
+#      licence. Note the version: MedDRA releases twice a year, so an unversioned
+#      alignment goes stale invisibly.
+#   2. List the System Organ Class names exactly as that release writes them, in
+#      `socs` below.
+#   3. Record the version and date in `source`.
+#   4. run_eval.py then validates every `soc` in a dossier and in the ground truth
+#      against this list, and reports unknown values the same way it reports
+#      unknown endpoint codes.
+#
+# WHAT THE HARNESS DOES WHILE THIS IS EMPTY
+#
+# `socs: []` disables SOC validation. A dossier's `soc` is accepted as free text,
+# and is only required to be non-empty where the endpoint's `soc_hint` is
+# `required`. Nothing fails; the check is simply unavailable.
+
+source:
+  standard: MedDRA System Organ Class
+  issuing_body: ICH, maintained by the MSSO
+  source_url: https://www.meddra.org/
+  version: TODO            # e.g. the MedDRA release you aligned to
+  retrieved: TODO          # YYYY-MM-DD
+  licence_checked_with_msso: false
+  verification: needs_human_verification
+
+# The 27 System Organ Classes, as named by the release recorded above.
+# Note: SOCs are parallel axes and are not mutually exclusive, so a finding can
+# legitimately belong to more than one. Decide a primary SOC per liability, and use
+# `unscored_notes` in the ground truth where the choice is genuinely ambiguous.
+socs: []
+  # - "TODO: SOC name exactly as the MedDRA release writes it"

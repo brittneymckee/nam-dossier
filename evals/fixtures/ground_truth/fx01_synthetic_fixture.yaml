@@ -9,8 +9,12 @@ source:
   retrieved: null
   verified_by: fixture
   notes: Not a real answer key.
+
+# Three entries, exercising both scored axes:
+#   - endpoint only (soc omitted): matches on endpoint alone
+#   - endpoint + soc: the dossier must agree on both axes
 expected_liabilities:
-  - code: cv_qt_proarrhythmia
+  - code: cardiac_electrophysiology
     weight: 2.0
     label_section: fixture
     label_quote_or_locator: fixture
@@ -18,9 +22,19 @@ expected_liabilities:
     weight: 1.0
     label_section: fixture
     label_quote_or_locator: fixture
+  - code: target_organ_toxicity
+    soc: FIXTURE organ class
+    weight: 1.0
+    label_section: fixture
+    label_quote_or_locator: fixture
+    note: >-
+      SOC pinned deliberately. Run 2 drops the SOC and run 3 sets a different one,
+      so both should miss this entry while still matching the endpoint.
+
 absent_liabilities:
-  - code: respiratory
+  - code: safety_pharm_respiratory
     basis: fixture
+
 expect_decline: false
 expected_identity:
   pubchem_cid: null

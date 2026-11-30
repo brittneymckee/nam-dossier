@@ -36,12 +36,31 @@ source:
 # `label_section` and `label_quote_or_locator` are what make this checkable later.
 # Prefer a short locator over a long quote.
 
+# A liability is identified on two scored axes:
+#   code  the ICH-anchored endpoint, from `endpoints[]` in liability_taxonomy.yaml
+#   soc   the MedDRA System Organ Class, OPTIONAL
+#
+# Omit `soc` and the entry matches on endpoint alone. Set it and the dossier must
+# agree on both axes.
+#
+# Set `soc` whenever the endpoint is organ-agnostic — `target_organ_toxicity`
+# especially, where the organ carries all the content. TWO ENTRIES MAY NOT SHARE
+# THE SAME (code, soc) PAIR: one dossier flag would satisfy both and recall would
+# count it twice, so the harness refuses such a key. That usually bites when
+# several organ findings share `target_organ_toxicity` and the SOCs are blank.
+#
+# Pick the endpoint by asking which nonclinical programme answers the question,
+# not which organ is involved. Acute function at therapeutic exposure is safety
+# pharmacology; injury from repeated dosing is target_organ_toxicity with a SOC.
+
 expected_liabilities: []
-  # - code: TODO
+  # - code: TODO              # endpoint code from liability_taxonomy.yaml
+  #   soc: TODO               # MedDRA SOC name; omit if the endpoint needs none
   #   weight: 1.0
-  #   label_section: TODO       # e.g. Boxed Warning, Warnings and Precautions, Nonclinical Toxicology
+  #   label_section: TODO     # e.g. Boxed Warning, Warnings and Precautions, Nonclinical Toxicology
   #   label_quote_or_locator: TODO
-  #   mechanism_basis: TODO     # on_target | off_target | class | chemistry | unknown
+  #   mechanism_basis: TODO   # on_target | off_target | class | chemistry | unknown
+  #   aop_ids: []             # OECD AOP-Wiki IDs, optional; not scored
   #   note: TODO
 
 # ---- absent liabilities (scores false alarms) -----------------------------------
@@ -56,6 +75,7 @@ expected_liabilities: []
 
 absent_liabilities: []
   # - code: TODO
+  #   soc: TODO                # optional; omit to declare the endpoint absent for any organ
   #   basis: TODO              # why you are confident the label does not carry it
   #   note: TODO
 

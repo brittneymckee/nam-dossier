@@ -9,6 +9,29 @@ Each claim in the memo is traced to a logged connector query.
 > toxicologist. It is not a regulatory document, and it does not replace expert
 > review, GLP studies or agency consultation.
 
+## How a liability is described
+
+Three axes, each anchored to a different standard, because no single standard spans
+them:
+
+| Axis | Field | Standard | Answers |
+|---|---|---|---|
+| Endpoint | `liability_code` | ICH S-series, M3(R2) | Which nonclinical programme settles this? |
+| Organ | `soc` | MedDRA System Organ Class | Where does the effect land? |
+| Mechanism | `aop_ids` | OECD AOP-Wiki (optional) | How does it come about? |
+
+The endpoint axis is primary, because it maps to testing programmes and so drives
+the NAM plan. The organ axis makes the eval ground truth traceable, since FDA labels
+and FAERS are MedDRA-coded. The mechanism axis supports a hypothesis and is never
+evidence.
+
+**The SOC list ships empty.** MedDRA is licensed and may not be redistributed, and
+this repo is public, so `references/meddra_soc.yaml` explains how to populate it
+locally and what to confirm with the MSSO first. While it is empty, `soc` is
+accepted as free text and SOC validation is unavailable. Nothing else changes.
+
+All ICH designations in the taxonomy are unverified — see hard rule 4.
+
 ## Repository layout
 
 ```
@@ -18,8 +41,9 @@ Each claim in the memo is traced to a logged connector query.
 │   └── nonclinical-safety-nam-dossier/
 │       ├── SKILL.md                     # frontmatter + workflow + hard rules
 │       ├── references/
-│       │   ├── liability_taxonomy.yaml  # controlled liability codes — single source of truth
+│       │   ├── liability_taxonomy.yaml  # the three axes — single source of truth
 │       │   ├── liability_taxonomy.md    # how to classify; human notes
+│       │   ├── meddra_soc.yaml          # organ axis; ships empty (licensing)
 │       │   ├── connectors.md            # what each source can and cannot show (TODO)
 │       │   ├── nam_catalog.md           # risk → NAM options → animal triggers (TODO)
 │       │   └── guidelines.md            # ICH / FDA / OECD notes, ALL unverified (TODO)
@@ -48,7 +72,8 @@ left as structured TODOs:
 | `references/nam_catalog.md` | The actual NAM entries per liability. Structure and required fields are specified; the methods are yours to write. |
 | `references/guidelines.md` | Guideline entries, looked up rather than recalled. Everything stays `needs_human_verification` permanently. |
 | `references/connectors.md` | Per-source "cannot support" and gotcha notes, from your own use of each connector. |
-| `references/liability_taxonomy.yaml` | Codes beyond the five mandatory ICH S7A / genotoxicity domains. |
+| `references/liability_taxonomy.yaml` | Confirm every ICH designation against ich.org; decide the open scope questions it lists. |
+| `references/meddra_soc.yaml` | The SOC list, once your MedDRA licence position is confirmed. |
 | `evals/cases.yaml` | Confirm or replace the suggested compounds. |
 | `evals/ground_truth/*.yaml` | Liability lists verified against current labels. |
 

@@ -97,7 +97,7 @@
       "record_ids": [
         "FIXTURE-REC-2"
       ],
-      "liability_code": "cv_qt_proarrhythmia",
+      "liability_code": "cardiac_electrophysiology",
       "evidence_type": "measured_activity",
       "quantities": [
         {
@@ -111,42 +111,17 @@
   ],
   "liabilities": [
     {
-      "liability_code": "cv_qt_proarrhythmia",
+      "liability_code": "cardiac_electrophysiology",
       "status": "signal",
       "confidence": "moderate",
       "claim_ids": [
         "C002"
       ],
       "mechanism_basis": "off_target",
-      "mechanism_hypothesis": "Fixture hypothesis."
-    },
-    {
-      "liability_code": "cv_hemodynamic",
-      "status": "no_evidence_found",
-      "confidence": null,
-      "claim_ids": [],
-      "sources_searched": [
-        "FIXTURE"
+      "mechanism_hypothesis": "Fixture hypothesis.",
+      "aop_ids": [
+        "FIXTURE-AOP-1"
       ]
-    },
-    {
-      "liability_code": "cns_neurotoxicity",
-      "status": "no_evidence_found",
-      "confidence": null,
-      "claim_ids": [],
-      "sources_searched": [
-        "FIXTURE"
-      ]
-    },
-    {
-      "liability_code": "respiratory",
-      "status": "signal",
-      "confidence": "low",
-      "claim_ids": [
-        "C002"
-      ],
-      "mechanism_basis": "class",
-      "mechanism_hypothesis": "Fixture false alarm."
     },
     {
       "liability_code": "genotoxicity",
@@ -156,6 +131,44 @@
       "sources_searched": [
         "FIXTURE"
       ]
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "moderate",
+      "claim_ids": [
+        "C002"
+      ],
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Fixture organ hypothesis."
+    },
+    {
+      "liability_code": "safety_pharm_cardiovascular",
+      "status": "no_evidence_found",
+      "confidence": null,
+      "claim_ids": [],
+      "sources_searched": [
+        "FIXTURE"
+      ]
+    },
+    {
+      "liability_code": "safety_pharm_cns",
+      "status": "no_evidence_found",
+      "confidence": null,
+      "claim_ids": [],
+      "sources_searched": [
+        "FIXTURE"
+      ]
+    },
+    {
+      "liability_code": "safety_pharm_respiratory",
+      "status": "signal",
+      "confidence": "low",
+      "claim_ids": [
+        "C002"
+      ],
+      "mechanism_basis": "class",
+      "mechanism_hypothesis": "Fixture false alarm."
     },
     {
       "liability_code": "other",
@@ -170,7 +183,7 @@
   ],
   "nam_plan": [
     {
-      "liability_code": "cv_qt_proarrhythmia",
+      "liability_code": "cardiac_electrophysiology",
       "assay": "FIXTURE assay",
       "tier": "in_silico",
       "decision_informed": "Fixture decision.",

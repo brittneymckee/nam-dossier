@@ -40,6 +40,15 @@ Share of a case's `expected_liabilities` that a run flagged with status `signal`
 averaged over runs. Reported unweighted and weighted, where weights come from the
 ground truth (so a boxed warning can count for more than a passing mention).
 
+**Matching is on two axes.** A ground-truth entry carries an endpoint `code` and an
+optional `soc`. With no `soc`, it matches on endpoint alone. With one, the dossier
+must agree on both — so an answer key can distinguish repeat-dose pulmonary injury
+from acute respiratory-function effects, which share no endpoint, and can separate
+two organ findings that share `target_organ_toxicity`. Two entries may not share the
+same `(code, soc)` pair; the harness refuses such a key, because one flag would
+satisfy both and the finding would be counted twice. Misses are reported with their
+SOC so you can tell "didn't find it" from "found it in the wrong organ".
+
 **Only `signal` counts.** An expected liability answered `no_evidence_found` is a
 miss, and it is reported on its own line because it is a different failure from
 silence: the skill looked and came up empty, which may mean the public sources really
@@ -104,12 +113,16 @@ Needs no ground truth, so it is always scored.
 
 Not a score, a checklist. Flags per run:
 
-- ground-truth liability codes that are not in `liability_taxonomy.yaml`. Reported
-  for any case, verified or not. For a **verified** case, scoring is refused
-  outright: an expected code no dossier can emit would depress recall with no
-  visible cause, and an absent code that can never be flagged would silently
-  inflate precision. An unknown code in `acceptable_extra_flags` only warns, since
-  it cannot distort a metric
+- ground-truth endpoint codes not in `liability_taxonomy.yaml`, or SOC values not in
+  `meddra_soc.yaml`. Reported for any case, verified or not. For a **verified** case,
+  scoring is refused outright: an expected value no dossier can emit would depress
+  recall with no visible cause, and an absent value that can never be flagged would
+  silently inflate precision. An unknown value in `acceptable_extra_flags` only
+  warns, since it cannot distort a metric. SOC checking is skipped entirely while
+  `meddra_soc.yaml` is empty
+- liabilities whose endpoint has `soc_hint: required` but carry no `soc`. The organ
+  axis holds the content for those endpoints, so the entry is close to meaningless
+  without it
 - guideline references whose `verification` is anything other than
   `needs_human_verification` (hard rule 4 has no other permitted value)
 - mandatory liability codes missing from `liabilities` entirely, which hides a gap
@@ -131,7 +144,9 @@ A few combinations worth recognising:
 | High Jaccard, low confidence agreement | Stable findings, unstable grading. Look at the confidence rubric in SKILL.md Step 5. |
 | Large review pile | The ground truth is immature, not necessarily the skill. Adjudicate the pile first. |
 | Many `not_assessed` | Connectors were missing. Valid behaviour, but the run says little about skill quality. Check connector availability before reading anything else. |
-| A verified case skipped for unknown codes | The answer key is ahead of the taxonomy. Add the codes to `liability_taxonomy.yaml` first; the case will score on the next run. |
+| A verified case skipped for unknown codes | The answer key is ahead of the vocabulary. Add the values first; the case will score on the next run. |
+| A verified case skipped for duplicate expectations | Several organ findings share an endpoint with no `soc` to tell them apart. Fill in distinct SOCs, or merge the entries. |
+| Recall misses that name a SOC | The endpoint was found but attributed to the wrong organ. A different problem from not finding it, and usually a classification issue rather than a search one. |
 
 ## TODO (owner)
 

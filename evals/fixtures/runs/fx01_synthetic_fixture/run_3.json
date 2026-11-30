@@ -97,7 +97,7 @@
       "record_ids": [
         "FIXTURE-REC-2"
       ],
-      "liability_code": "cv_qt_proarrhythmia",
+      "liability_code": "cardiac_electrophysiology",
       "evidence_type": "measured_activity",
       "quantities": [
         {
@@ -138,14 +138,17 @@
   ],
   "liabilities": [
     {
-      "liability_code": "cv_qt_proarrhythmia",
+      "liability_code": "cardiac_electrophysiology",
       "status": "signal",
       "confidence": "high",
       "claim_ids": [
         "C002"
       ],
       "mechanism_basis": "off_target",
-      "mechanism_hypothesis": "Fixture hypothesis."
+      "mechanism_hypothesis": "Fixture hypothesis.",
+      "aop_ids": [
+        "FIXTURE-AOP-1"
+      ]
     },
     {
       "liability_code": "genotoxicity",
@@ -158,7 +161,18 @@
       "mechanism_hypothesis": "Fixture."
     },
     {
-      "liability_code": "cv_hemodynamic",
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "moderate",
+      "claim_ids": [
+        "C002"
+      ],
+      "soc": "FIXTURE other organ class",
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Fixture organ hypothesis."
+    },
+    {
+      "liability_code": "safety_pharm_cardiovascular",
       "status": "no_evidence_found",
       "confidence": null,
       "claim_ids": [],
@@ -167,7 +181,7 @@
       ]
     },
     {
-      "liability_code": "cns_neurotoxicity",
+      "liability_code": "safety_pharm_cns",
       "status": "no_evidence_found",
       "confidence": null,
       "claim_ids": [],
@@ -176,7 +190,7 @@
       ]
     },
     {
-      "liability_code": "respiratory",
+      "liability_code": "safety_pharm_respiratory",
       "status": "not_assessed",
       "confidence": null,
       "claim_ids": [],
@@ -185,7 +199,7 @@
   ],
   "nam_plan": [
     {
-      "liability_code": "cv_qt_proarrhythmia",
+      "liability_code": "cardiac_electrophysiology",
       "assay": "FIXTURE assay",
       "tier": "in_silico",
       "decision_informed": "Fixture decision.",
