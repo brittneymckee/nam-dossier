@@ -161,6 +161,18 @@ is not protein, and STRING edges are not toxicity evidence.
 - **openFDA drug labels**: find approved drugs with the same mechanism or target (from
   ChEMBL mechanisms). Pull Boxed Warning, Warnings and Precautions, and Nonclinical
   Toxicology sections. Cite the label `set_id` and section.
+  - **Pin one `set_id` per drug and cite it for every claim about that drug.** One
+    drug has many labels: a single generic-name search can match dozens, with
+    different effective dates, different sections present, and different section
+    numbering. Mixing them produces locators that point confidently at the wrong
+    text. Say in the query note which label you pinned and why.
+  - Read `nonclinical_toxicology` before concluding anything about genotoxicity,
+    carcinogenicity or reproductive toxicity. It routinely carries findings that
+    appear nowhere else on the label.
+  - A generic-name search can return brand labels. Resolving which product the
+    label describes is part of Step 1, not an afterthought.
+  - See `references/connectors.md` for the exact field names, which do not match the
+    label's own internal wording.
 - **openFDA FAERS**: optional, for class members. FAERS is spontaneous reporting, so
   describe it as a signal to investigate and never as an incidence or a causal finding.
   Log the exact search and count fields.
