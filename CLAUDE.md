@@ -114,3 +114,12 @@ key. `ClaudeApiRunner` is a stub. Keep the offline path working on its own.
   adding a dependency.
 - Prefer small, readable functions over clever ones. This repo gets read by customers.
 - Don't add CI, packaging or a license without being asked.
+- **Substantial changes go on a branch and through a pull request**, so the diff is
+  reviewable in one place instead of spread across commit messages. A substantial
+  change is one that alters a contract or a convention — the taxonomy axes, the JSON
+  schema, the scoring rules, the SKILL.md workflow or hard rules — or touches enough
+  files that reading the commits is harder than reading a diff. Small, self-contained
+  work (a doc fix, one scoring tweak, filling in reference notes or ground truth)
+  stays on `main`. When in doubt, ask rather than assume.
+- Put the verification TODOs a change leaves behind in the PR description, where they
+  can be checked off, rather than only as `TODO (owner)` lines in the files.
