@@ -379,12 +379,23 @@ def score_citations(dossier: dict, run: RunScore) -> None:
         # A claim resting only on failed or empty queries is not supported, even
         # though its IDs resolve. This is the `no_evidence_found` confusion in
         # citation form.
-        if known and all(log[q].get("status") in {"error", "empty"} for q in known):
+        #
+        # Exception: a claim whose SUBJECT is the query outcome — "ChEMBL could not
+        # be reached, so the mechanism was not retrieved" — legitimately cites only
+        # failed queries. Those claims are how a dossier reports its own gaps, and
+        # flagging them would penalise exactly the honesty the hard rules require.
+        # The dossier marks them with `about_query_outcome`.
+        if (
+            known
+            and not claim.get("about_query_outcome")
+            and all(log[q].get("status") in {"error", "empty"} for q in known)
+        ):
             issues.append(
                 CitationIssue(
                     cid,
                     "empty_support",
-                    "every cited query errored or returned nothing",
+                    "every cited query errored or returned nothing, and the claim "
+                    "is not marked about_query_outcome",
                 )
             )
 

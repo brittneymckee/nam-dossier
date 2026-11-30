@@ -1,0 +1,750 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-11-30T17:55:00Z",
+  "disclaimer": "Decision support only. Assembled from the public database queries logged in query_log. Not a regulatory document, not a safety determination, and no substitute for review by a qualified toxicologist. A no_evidence_found result means the logged queries returned nothing relevant, not that the risk is absent. Guideline references are unverified.",
+  "request": {
+    "input_type": "compound",
+    "raw_input": "amiodarone",
+    "indication": "atrial fibrillation",
+    "indication_ontology_id": null
+  },
+  "entity_resolution": {
+    "compounds": [
+      {
+        "name": "amiodarone",
+        "pubchem_cid": "2157",
+        "chembl_id": null,
+        "inchikey": "IYIKLHRQXLHMJQ-UHFFFAOYSA-N",
+        "smiles": "CCCCC1=C(C2=CC=CC=C2O1)C(=O)C3=CC(=C(C(=C3)I)OCCN(CC)CC)I",
+        "is_salt": false,
+        "parent_of_record": null,
+        "max_phase": null,
+        "claim_ids": [
+          "C001"
+        ]
+      }
+    ],
+    "targets": [],
+    "unresolved": [
+      {
+        "issue": "ChEMBL unreachable, so molecule ID, max phase and curated mechanism are unresolved; no primary target was established.",
+        "candidates": [],
+        "query_ids": [
+          "Q002",
+          "Q003"
+        ]
+      },
+      {
+        "issue": "The label cited is the brand Pacerone, returned by a generic-name search. 48 labels matched and their effective dates and sections differ. Whether this label represents the product of interest is unresolved.",
+        "candidates": [
+          "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        ],
+        "query_ids": [
+          "Q004",
+          "Q005"
+        ]
+      }
+    ]
+  },
+  "query_log": [
+    {
+      "query_id": "Q001",
+      "connector": "pubchem",
+      "tool": "pubchem_pug_rest_property",
+      "params": {
+        "name": "amiodarone",
+        "properties": [
+          "MolecularFormula",
+          "CanonicalSMILES",
+          "InChIKey",
+          "MolecularWeight"
+        ]
+      },
+      "executed_at": "2026-11-30T17:55:00Z",
+      "status": "ok",
+      "n_results": 1,
+      "returned_record_ids": [
+        "PUBCHEM-CID-2157"
+      ],
+      "note": "Returned the field ConnectivitySMILES, not the requested CanonicalSMILES."
+    },
+    {
+      "query_id": "Q002",
+      "connector": "chembl",
+      "tool": "chembl_molecule_search",
+      "params": {
+        "q": "amiodarone",
+        "limit": 3
+      },
+      "executed_at": "2026-11-30T17:55:00Z",
+      "status": "error",
+      "n_results": null,
+      "returned_record_ids": [],
+      "error": "HTTP 500; response body was an HTML error page, not JSON."
+    },
+    {
+      "query_id": "Q003",
+      "connector": "chembl",
+      "tool": "chembl_molecule_by_id",
+      "params": {
+        "molecule_chembl_id": "CHEMBL633"
+      },
+      "executed_at": "2026-11-30T17:55:00Z",
+      "status": "error",
+      "n_results": null,
+      "returned_record_ids": [],
+      "error": "HTTP 500; HTML error page. ChEMBL unreachable at this time."
+    },
+    {
+      "query_id": "Q004",
+      "connector": "openfda",
+      "tool": "openfda_drug_label_search",
+      "params": {
+        "search": "openfda.generic_name:\"amiodarone hydrochloride\"",
+        "limit": 3
+      },
+      "executed_at": "2026-11-30T17:55:00Z",
+      "status": "ok",
+      "n_results": 48,
+      "returned_record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd",
+        "OPENFDA-SETID-0a28ae25-7cc4-4ac0-a2ba-7820fb93e25c",
+        "OPENFDA-SETID-0c9ee15a-5741-4aaa-8d80-c7bd2e45822e"
+      ],
+      "note": "48 labels matched. Effective dates and present sections differ between them; only one of the three fetched carried boxed_warning. One set_id pinned for all label claims below."
+    },
+    {
+      "query_id": "Q005",
+      "connector": "openfda",
+      "tool": "openfda_drug_label_search",
+      "params": {
+        "search": "set_id:\"02f4a736-63ed-4ad4-a1f1-b21a71e928bd\"",
+        "limit": 1
+      },
+      "executed_at": "2026-11-30T17:55:00Z",
+      "status": "ok",
+      "n_results": 1,
+      "returned_record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "note": "effective_time 20240202. Brand Pacerone, despite a generic-name search. Section field is `warnings_and_cautions`, not warnings_and_precautions."
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "C001",
+      "statement": "Amiodarone resolves to PubChem CID 2157, molecular formula C25H29I2NO3, InChIKey IYIKLHRQXLHMJQ-UHFFFAOYSA-N.",
+      "query_ids": [
+        "Q001"
+      ],
+      "record_ids": [
+        "PUBCHEM-CID-2157"
+      ],
+      "evidence_type": "identity",
+      "quantities": [
+        {
+          "quantity": "molecular weight",
+          "value_as_reported": "645.3",
+          "units_as_reported": "g/mol",
+          "record_id": "PUBCHEM-CID-2157"
+        }
+      ]
+    },
+    {
+      "claim_id": "C002",
+      "statement": "ChEMBL could not be reached, so ChEMBL molecule ID, max phase and curated mechanism of action were not retrieved.",
+      "query_ids": [
+        "Q002",
+        "Q003"
+      ],
+      "record_ids": [],
+      "evidence_type": "other",
+      "uncertainty": "Both ChEMBL calls returned HTTP 500 with an HTML body.",
+      "about_query_outcome": true
+    },
+    {
+      "claim_id": "C003",
+      "statement": "The label carries a boxed warning titled 'PULMONARY, HEPATIC and CARDIAC TOXICITY' and states the drug is intended only for patients with the indicated life-threatening arrhythmias because its use is accompanied by substantial toxicity.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "evidence_type": "label_text",
+      "source_species": "human"
+    },
+    {
+      "claim_id": "C004",
+      "statement": "The boxed warning states the drug can cause pulmonary toxicity (hypersensitivity pneumonitis or interstitial/alveolar pneumonitis), reports clinically manifest disease at rates as high as 17% in some series, and states pulmonary toxicity has been fatal about 10% of the time. Cross-referenced to Warnings and Precautions 5.2.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: respiratory / thoracic",
+      "evidence_type": "label_text",
+      "source_species": "human",
+      "quantities": [
+        {
+          "quantity": "clinically manifest pulmonary disease rate",
+          "value_as_reported": "as high as 17%",
+          "units_as_reported": "% of patients in some series",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        },
+        {
+          "quantity": "fatality among pulmonary toxicity cases",
+          "value_as_reported": "about 10%",
+          "units_as_reported": "% of cases",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        }
+      ],
+      "uncertainty": "Label prose, not a controlled study estimate; no denominator given."
+    },
+    {
+      "claim_id": "C005",
+      "statement": "The boxed warning states the drug can cause hepatotoxicity which can be fatal, and directs baseline and periodic liver transaminase monitoring with discontinuation or dose reduction if the increase exceeds three times normal, or doubles in a patient with an elevated baseline. Cross-referenced to 5.3.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: hepatobiliary",
+      "evidence_type": "label_text",
+      "source_species": "human"
+    },
+    {
+      "claim_id": "C006",
+      "statement": "The boxed warning states the drug can exacerbate arrhythmias and directs initiation in a setting with continuous electrocardiograms and cardiac resuscitation available. Cross-referenced to 5.4 'Worsened Arrhythmia'.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "cardiac_electrophysiology",
+      "evidence_type": "label_text",
+      "source_species": "human"
+    },
+    {
+      "claim_id": "C007",
+      "statement": "Warnings and Precautions 5.5 is headed 'Visual Impairment'.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: eye",
+      "evidence_type": "label_text",
+      "source_species": "human",
+      "uncertainty": "Heading only; the subsection body was not extracted in this probe."
+    },
+    {
+      "claim_id": "C008",
+      "statement": "Warnings and Precautions 5.6 is headed 'Thyroid Abnormalities', and a cross-reference in the same section lists hyperthyroidism or hypothyroidism.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: endocrine",
+      "evidence_type": "label_text",
+      "source_species": "human"
+    },
+    {
+      "claim_id": "C009",
+      "statement": "Warnings and Precautions 5.10 states chronic administration may lead to peripheral neuropathy, which may not resolve when the drug is discontinued.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: nervous system",
+      "evidence_type": "label_text",
+      "source_species": "human"
+    },
+    {
+      "claim_id": "C010",
+      "statement": "Warnings and Precautions 5.11 states the drug induces photosensitization in about 10% of patients and that sun-barrier creams or protective clothing may afford some protection.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "photosafety",
+      "evidence_type": "label_text",
+      "source_species": "human",
+      "quantities": [
+        {
+          "quantity": "photosensitization incidence",
+          "value_as_reported": "about 10%",
+          "units_as_reported": "% of patients",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        }
+      ]
+    },
+    {
+      "claim_id": "C011",
+      "statement": "Warnings and Precautions 5.11 states that during long-term treatment a blue-gray discoloration of exposed skin may occur, that risk may be increased in patients of fair complexion or with excessive sun exposure, and that some reversal may occur on discontinuation.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: skin / subcutaneous tissue",
+      "evidence_type": "label_text",
+      "source_species": "human",
+      "uncertainty": "Light-associated but distinct from photosensitization; recorded separately."
+    },
+    {
+      "claim_id": "C012",
+      "statement": "Warnings and Precautions 5.9 'Fetal Toxicity' states the drug may cause fetal harm when administered to a pregnant woman, and that fetal exposure may increase the potential for cardiac, thyroid, neurodevelopmental, neurological and growth effects in the neonate.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "reproductive_developmental",
+      "evidence_type": "label_text",
+      "source_species": "human"
+    },
+    {
+      "claim_id": "C013",
+      "statement": "Nonclinical Toxicology 13.1 reports reduced fertility in rats dosed from 9 weeks prior to mating, at 90 mg/kg/day, described as approximately 1.4 times the maximum recommended human maintenance dose.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "reproductive_developmental",
+      "evidence_type": "label_text",
+      "source_species": "rat",
+      "quantities": [
+        {
+          "quantity": "dose with reduced fertility",
+          "value_as_reported": "90",
+          "units_as_reported": "mg/kg/day",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        },
+        {
+          "quantity": "multiple of maximum recommended human maintenance dose",
+          "value_as_reported": "approximately 1.4",
+          "units_as_reported": "x MRHD",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        }
+      ]
+    },
+    {
+      "claim_id": "C014",
+      "statement": "Nonclinical Toxicology 13.1 reports a statistically significant, dose-related increase in thyroid tumours (follicular adenoma and/or carcinoma) in rats, with incidence greater than control at the lowest dose tested, 5 mg/kg/day, described as approximately 0.08 times the maximum recommended human maintenance dose on a body-surface-area basis.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "carcinogenicity",
+      "evidence_type": "label_text",
+      "source_species": "rat",
+      "quantities": [
+        {
+          "quantity": "lowest dose with increased thyroid tumour incidence",
+          "value_as_reported": "5",
+          "units_as_reported": "mg/kg/day",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        },
+        {
+          "quantity": "multiple of maximum recommended human maintenance dose",
+          "value_as_reported": "approximately 0.08",
+          "units_as_reported": "x MRHD, body surface area basis",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        }
+      ],
+      "uncertainty": "Rat finding. The label does not state human relevance; rodent thyroid tumours can arise by mechanisms of debated human relevance, which this probe did not investigate."
+    },
+    {
+      "claim_id": "C015",
+      "statement": "Nonclinical Toxicology 13.1 states that mutagenicity studies (Ames, micronucleus and lysogenic tests) with amiodarone hydrochloride were negative.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "genotoxicity",
+      "evidence_type": "label_text",
+      "source_species": "other",
+      "uncertainty": "Three named assays reported negative. Not a full modern ICH S2(R1) battery, and the label gives no protocol or concentration detail."
+    },
+    {
+      "claim_id": "C016",
+      "statement": "Warnings and Precautions 5.7 is headed 'Bradycardia'.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "safety_pharm_cardiovascular",
+      "evidence_type": "label_text",
+      "source_species": "human",
+      "uncertainty": "Heading only; body not extracted."
+    }
+  ],
+  "liabilities": [
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C003",
+        "C004"
+      ],
+      "soc": "PROVISIONAL: respiratory / thoracic",
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Boxed pulmonary toxicity presenting as hypersensitivity or interstitial/alveolar pneumonitis. The label states no mechanism; whether this is on-target or chemistry-driven was not established here."
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C003",
+        "C005"
+      ],
+      "soc": "PROVISIONAL: hepatobiliary",
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Boxed hepatotoxicity with transaminase monitoring directed. Mechanism not stated on the label."
+    },
+    {
+      "liability_code": "cardiac_electrophysiology",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C003",
+        "C006"
+      ],
+      "mechanism_basis": "on_target",
+      "mechanism_hypothesis": "Arrhythmia exacerbation in an antiarrhythmic is plausibly an extension of the intended electrophysiological action. ChEMBL was unreachable, so the mechanism was not confirmed against a curated target annotation."
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "moderate",
+      "claim_ids": [
+        "C007"
+      ],
+      "soc": "PROVISIONAL: eye",
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Visual impairment per the W&P heading. Only the heading was read, so this is weaker than the boxed findings."
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C008"
+      ],
+      "soc": "PROVISIONAL: endocrine",
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Thyroid dysfunction in both directions. Note the iodine-containing structure from C001 as a candidate mechanism; not investigated here."
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C009"
+      ],
+      "soc": "PROVISIONAL: nervous system",
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Peripheral neuropathy on chronic dosing, possibly irreversible. Organ toxicity, not acute CNS safety pharmacology."
+    },
+    {
+      "liability_code": "photosafety",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C010"
+      ],
+      "mechanism_basis": "chemistry",
+      "mechanism_hypothesis": "Light-dependent photosensitization at around 10% of patients."
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C011"
+      ],
+      "soc": "PROVISIONAL: skin / subcutaneous tissue",
+      "mechanism_basis": "chemistry",
+      "mechanism_hypothesis": "Blue-gray skin discoloration on long-term exposure, light-associated but distinct from the photosensitization reaction."
+    },
+    {
+      "liability_code": "reproductive_developmental",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C012",
+        "C013"
+      ],
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Labelled fetal toxicity in humans plus reduced fertility in rats at approximately 1.4x MRHD."
+    },
+    {
+      "liability_code": "carcinogenicity",
+      "status": "signal",
+      "confidence": "moderate",
+      "claim_ids": [
+        "C014"
+      ],
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Dose-related rat thyroid tumours from the lowest dose tested. Confidence is moderate rather than high because the finding is rodent-only and the label makes no claim about human relevance."
+    },
+    {
+      "liability_code": "genotoxicity",
+      "status": "evidence_against_risk",
+      "confidence": "moderate",
+      "claim_ids": [
+        "C015"
+      ],
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Three named mutagenicity assays reported negative on the label. This is evidence against a genotoxic mechanism, not a demonstration of safety, and it is not a full ICH S2(R1) battery."
+    },
+    {
+      "liability_code": "safety_pharm_cardiovascular",
+      "status": "signal",
+      "confidence": "moderate",
+      "claim_ids": [
+        "C016"
+      ],
+      "mechanism_basis": "on_target",
+      "mechanism_hypothesis": "Bradycardia per the W&P heading, consistent with the intended electrophysiological action. Heading only."
+    },
+    {
+      "liability_code": "safety_pharm_cns",
+      "status": "no_evidence_found",
+      "confidence": null,
+      "claim_ids": [],
+      "sources_searched": [
+        "openFDA drug label (one set_id)",
+        "PubChem"
+      ]
+    },
+    {
+      "liability_code": "safety_pharm_respiratory",
+      "status": "no_evidence_found",
+      "confidence": null,
+      "claim_ids": [],
+      "sources_searched": [
+        "openFDA drug label (one set_id)",
+        "PubChem"
+      ]
+    }
+  ],
+  "nam_plan": [
+    {
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: respiratory / thoracic",
+      "assay": "NOT SPECIFIED",
+      "tier": "in_silico",
+      "decision_informed": "Whether the pulmonary finding is reproducible in a human lung model and whether it is exposure-dependent.",
+      "limits": "Not specified: no assay proposed, so no limit can be stated.",
+      "animal_study_trigger": {
+        "trigger": "references/nam_catalog.md has no entry for this liability, so no method and no trigger can be stated. A toxicologist must specify both.",
+        "study": null,
+        "guideline_ref_ids": []
+      },
+      "guideline_ref_ids": [],
+      "method_specified": false
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: hepatobiliary",
+      "assay": "NOT SPECIFIED",
+      "tier": "in_silico",
+      "decision_informed": "Whether hepatocyte injury occurs at clinically relevant exposure.",
+      "limits": "Not specified: no assay proposed, so no limit can be stated.",
+      "animal_study_trigger": {
+        "trigger": "As above: catalog entry missing.",
+        "study": null,
+        "guideline_ref_ids": []
+      },
+      "guideline_ref_ids": [],
+      "method_specified": false
+    },
+    {
+      "liability_code": "cardiac_electrophysiology",
+      "soc": null,
+      "assay": "NOT SPECIFIED",
+      "tier": "in_silico",
+      "decision_informed": "Whether the proarrhythmic liability is separable from the intended action.",
+      "limits": "Not specified: no assay proposed, so no limit can be stated.",
+      "animal_study_trigger": {
+        "trigger": "As above: catalog entry missing.",
+        "study": null,
+        "guideline_ref_ids": []
+      },
+      "guideline_ref_ids": [],
+      "method_specified": false
+    },
+    {
+      "liability_code": "genotoxicity",
+      "soc": null,
+      "assay": "NOT SPECIFIED",
+      "tier": "in_silico",
+      "decision_informed": "Whether a modern ICH S2(R1) battery agrees with the three negative assays on the label.",
+      "limits": "Not specified: no assay proposed, so no limit can be stated.",
+      "animal_study_trigger": {
+        "trigger": "As above: catalog entry missing.",
+        "study": null,
+        "guideline_ref_ids": []
+      },
+      "guideline_ref_ids": [],
+      "method_specified": false
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "What is amiodarone's curated primary target and mechanism of action?",
+      "liability_code": "cardiac_electrophysiology",
+      "why_open": "ChEMBL returned HTTP 500 on both attempts; no substitute source was queried in this probe.",
+      "query_ids": [
+        "Q002",
+        "Q003"
+      ]
+    },
+    {
+      "question": "Are the rat thyroid tumours considered relevant to humans?",
+      "liability_code": "carcinogenicity",
+      "why_open": "The label reports the finding without a human-relevance assessment, and no mechanistic literature was queried.",
+      "query_ids": [
+        "Q005"
+      ]
+    },
+    {
+      "question": "Do the W&P subsections read only as headings (5.5 visual, 5.7 bradycardia) contain exposure or severity detail that would change confidence?",
+      "liability_code": null,
+      "why_open": "Only the headings were extracted for those subsections.",
+      "query_ids": [
+        "Q005"
+      ]
+    },
+    {
+      "question": "Does the thyroid effect arise from the iodine content of the molecule?",
+      "liability_code": "target_organ_toxicity",
+      "why_open": "C001 shows two iodine atoms, but no query was run to connect structure to the thyroid finding. Stated as a question, not a claim.",
+      "query_ids": [
+        "Q001",
+        "Q005"
+      ]
+    }
+  ],
+  "limitations": [
+    {
+      "limitation": "ChEMBL was unreachable (HTTP 500), so no off-target or secondary pharmacology was assessed at all. Step 3 of the workflow did not run.",
+      "affected_liability_codes": [
+        "cardiac_electrophysiology",
+        "safety_pharm_cardiovascular"
+      ],
+      "unavailable_connector": "chembl",
+      "query_ids": [
+        "Q002",
+        "Q003"
+      ]
+    },
+    {
+      "limitation": "GTEx, Human Protein Atlas, Open Targets, STRING, PubMed and BindingDB were not queried in this probe, so target-level risk (Step 2) and measured off-target affinity were not assessed.",
+      "affected_liability_codes": [],
+      "unavailable_connector": null,
+      "query_ids": []
+    },
+    {
+      "limitation": "All label evidence comes from ONE set_id of 48 matching labels, chosen because it was the only one of the three fetched that carried a boxed warning. Section numbering and content differ between labels.",
+      "affected_liability_codes": [],
+      "unavailable_connector": null,
+      "query_ids": [
+        "Q004",
+        "Q005"
+      ]
+    },
+    {
+      "limitation": "Label evidence is clinical experience with an approved drug. For a novel compound it would be class evidence at best, and a hypothesis rather than a finding.",
+      "affected_liability_codes": [],
+      "unavailable_connector": null,
+      "query_ids": [
+        "Q005"
+      ]
+    },
+    {
+      "limitation": "SOC values are PROVISIONAL placeholders, not MedDRA terms. meddra_soc.yaml is empty for licensing reasons, so SOC values are unvalidated.",
+      "affected_liability_codes": [],
+      "unavailable_connector": null,
+      "query_ids": []
+    },
+    {
+      "limitation": "No NAM was specified for any liability: references/nam_catalog.md is unfilled, so every plan item states the decision needed and that the method is not yet specified.",
+      "affected_liability_codes": [],
+      "unavailable_connector": null,
+      "query_ids": []
+    }
+  ],
+  "guideline_references": [
+    {
+      "ref_id": "ICH-S2",
+      "issuing_body": "ICH",
+      "designation": null,
+      "title": "Genotoxicity testing battery",
+      "source_url": null,
+      "in_repo": false,
+      "uncertainty_note": "references/guidelines.md has no entry, so no designation is supplied from memory. The taxonomy records S2(R1), itself unverified.",
+      "verification": "needs_human_verification"
+    },
+    {
+      "ref_id": "ICH-S1",
+      "issuing_body": "ICH",
+      "designation": null,
+      "title": "Carcinogenicity assessment",
+      "source_url": null,
+      "in_repo": false,
+      "uncertainty_note": "No repo entry. The taxonomy lists S1A, S1B(R1) and S1C(R2), all unverified.",
+      "verification": "needs_human_verification"
+    },
+    {
+      "ref_id": "ICH-S5",
+      "issuing_body": "ICH",
+      "designation": null,
+      "title": "Reproductive and developmental toxicity",
+      "source_url": null,
+      "in_repo": false,
+      "uncertainty_note": "No repo entry.",
+      "verification": "needs_human_verification"
+    },
+    {
+      "ref_id": "ICH-S10",
+      "issuing_body": "ICH",
+      "designation": null,
+      "title": "Photosafety evaluation",
+      "source_url": null,
+      "in_repo": false,
+      "uncertainty_note": "No repo entry.",
+      "verification": "needs_human_verification"
+    }
+  ]
+}
