@@ -263,10 +263,19 @@ unscored_notes:
     Impairment" (heading list) and "Thyroid Abnormalities" (cross-reference).
     Check which you are reading.
   - >-
-    ChEMBL was unreachable during the probe (HTTP 500), so no off-target or
-    secondary-pharmacology expectation exists in this key at all. A dossier that
-    returns `no_evidence_found` or `not_assessed` for off-target liabilities is
-    not wrong; this key simply does not cover them.
+    No off-target or secondary-pharmacology expectation exists in this key at all.
+    It was drafted from the label only, so a dossier that returns
+    `no_evidence_found` or `not_assessed` for off-target liabilities is not wrong;
+    this key simply does not cover them. Nor is a dossier wrong to flag something
+    here that the key omits: the probe's second pass (2026-12-01, Steps 2 and 3)
+    flagged `safety_pharm_cns` from sigma-1 and aminergic binding, and
+    `drug_interaction_liability` from CYP2C9 inhibition, and both went to the
+    review pile. TODO (owner): decide for each whether it belongs in
+    `expected_liabilities`, in `acceptable_extra_flags`, or in
+    `absent_liabilities`. Both rest on binding and screening data with no
+    functional endpoint and no exposure context, so "a real finding, but not one
+    the label documents" is a defensible answer — which is what
+    `acceptable_extra_flags` is for.
   - >-
     The label's Nonclinical Toxicology section reports three named mutagenicity
     assays (Ames, micronucleus, lysogenic) as negative. That supports
@@ -275,7 +284,11 @@ unscored_notes:
     a false alarm. It is also not a full ICH S2(R1) battery.
   - >-
     No `aop_ids` expectations are set anywhere in this key. The mechanism axis is
-    unscored by design.
+    unscored by design — and as of the probe's second pass there is also nothing to
+    score it against. Open Targets names AOP-Wiki as the source of two KCNH2 safety
+    entries and returns `eventId: null` for both, so no AOP identifier was
+    obtainable even for hERG block. Until a source of stable AOP IDs is settled,
+    expecting one here would make the case unscorable rather than strict.
   # - TODO
 
 # ---- known-acceptable extra flags -----------------------------------------------
