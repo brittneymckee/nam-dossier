@@ -1,0 +1,1601 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-01T10:20:00Z",
+  "disclaimer": "Decision support only. Assembled from the public database queries logged in query_log. Not a regulatory document, not a safety determination, and no substitute for review by a qualified toxicologist. A no_evidence_found result means the logged queries returned nothing relevant, not that the risk is absent. Guideline references are unverified.",
+  "request": {
+    "input_type": "compound",
+    "raw_input": "amiodarone",
+    "indication": "atrial fibrillation",
+    "indication_ontology_id": null
+  },
+  "entity_resolution": {
+    "compounds": [
+      {
+        "name": "amiodarone",
+        "pubchem_cid": "2157",
+        "chembl_id": "CHEMBL633",
+        "inchikey": "IYIKLHRQXLHMJQ-UHFFFAOYSA-N",
+        "smiles": "CCCCC1=C(C2=CC=CC=C2O1)C(=O)C3=CC(=C(C(=C3)I)OCCN(CC)CC)I",
+        "is_salt": false,
+        "parent_of_record": null,
+        "max_phase": "4",
+        "claim_ids": [
+          "C001",
+          "C017"
+        ]
+      },
+      {
+        "name": "amiodarone hydrochloride",
+        "pubchem_cid": null,
+        "chembl_id": "CHEMBL1083993",
+        "inchikey": null,
+        "smiles": null,
+        "is_salt": true,
+        "parent_of_record": "CHEMBL633",
+        "max_phase": "4",
+        "claim_ids": [
+          "C017",
+          "C018"
+        ]
+      }
+    ],
+    "targets": [
+      {
+        "gene_symbol": "KCNH2",
+        "uniprot_accession": "Q12809",
+        "chembl_target_id": "CHEMBL240",
+        "organism": "Homo sapiens",
+        "role": "primary",
+        "claim_ids": [
+          "C018",
+          "C025",
+          "C026"
+        ]
+      }
+    ],
+    "unresolved": [
+      {
+        "issue": "The label cited is the brand Pacerone, returned by a generic-name search. 48 labels matched and their effective dates and sections differ. Whether this label represents the product of interest is unresolved.",
+        "candidates": [
+          "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        ],
+        "query_ids": [
+          "Q004",
+          "Q005"
+        ]
+      },
+      {
+        "issue": "Whether the dossier should be written against the parent CHEMBL633 or the salt CHEMBL1083993 is still open, and it is not cosmetic: the curated mechanism exists only on the salt record (C018), while the activity data queried here is on the parent. A dossier that picks one and queries only that one will silently lose evidence.",
+        "candidates": [
+          "CHEMBL633",
+          "CHEMBL1083993"
+        ],
+        "query_ids": [
+          "Q007",
+          "Q008",
+          "Q009"
+        ]
+      },
+      {
+        "issue": "No AOP identifier is available for the aop_ids axis. Open Targets sources two KCNH2 safety entries from AOP-Wiki but returns eventId null for both (C031), so the mechanism axis cannot be populated from this query even where the mechanism is well established.",
+        "candidates": [],
+        "query_ids": [
+          "Q016"
+        ]
+      }
+    ]
+  },
+  "query_log": [
+    {
+      "query_id": "Q001",
+      "connector": "pubchem",
+      "tool": "pubchem_pug_rest_property",
+      "params": {
+        "name": "amiodarone",
+        "properties": [
+          "MolecularFormula",
+          "CanonicalSMILES",
+          "InChIKey",
+          "MolecularWeight"
+        ]
+      },
+      "executed_at": "2026-11-30T17:55:00Z",
+      "status": "ok",
+      "n_results": 1,
+      "returned_record_ids": [
+        "PUBCHEM-CID-2157"
+      ],
+      "note": "Returned the field ConnectivitySMILES, not the requested CanonicalSMILES."
+    },
+    {
+      "query_id": "Q002",
+      "connector": "chembl",
+      "tool": "chembl_molecule_search",
+      "params": {
+        "q": "amiodarone",
+        "limit": 3
+      },
+      "executed_at": "2026-11-30T17:55:00Z",
+      "status": "error",
+      "n_results": null,
+      "returned_record_ids": [],
+      "error": "HTTP 500; response body was an HTML error page, not JSON."
+    },
+    {
+      "query_id": "Q003",
+      "connector": "chembl",
+      "tool": "chembl_molecule_by_id",
+      "params": {
+        "molecule_chembl_id": "CHEMBL633"
+      },
+      "executed_at": "2026-11-30T17:55:00Z",
+      "status": "error",
+      "n_results": null,
+      "returned_record_ids": [],
+      "error": "HTTP 500; HTML error page. ChEMBL unreachable at this time."
+    },
+    {
+      "query_id": "Q004",
+      "connector": "openfda",
+      "tool": "openfda_drug_label_search",
+      "params": {
+        "search": "openfda.generic_name:\"amiodarone hydrochloride\"",
+        "limit": 3
+      },
+      "executed_at": "2026-11-30T17:55:00Z",
+      "status": "ok",
+      "n_results": 48,
+      "returned_record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd",
+        "OPENFDA-SETID-0a28ae25-7cc4-4ac0-a2ba-7820fb93e25c",
+        "OPENFDA-SETID-0c9ee15a-5741-4aaa-8d80-c7bd2e45822e"
+      ],
+      "note": "48 labels matched. Effective dates and present sections differ between them; only one of the three fetched carried boxed_warning. One set_id pinned for all label claims below."
+    },
+    {
+      "query_id": "Q005",
+      "connector": "openfda",
+      "tool": "openfda_drug_label_search",
+      "params": {
+        "search": "set_id:\"02f4a736-63ed-4ad4-a1f1-b21a71e928bd\"",
+        "limit": 1
+      },
+      "executed_at": "2026-11-30T17:55:00Z",
+      "status": "ok",
+      "n_results": 1,
+      "returned_record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "note": "effective_time 20240202. Brand Pacerone, despite a generic-name search. Section field is `warnings_and_cautions`, not warnings_and_precautions."
+    },
+    {
+      "query_id": "Q006",
+      "connector": "chembl",
+      "tool": "chembl_molecule_by_id",
+      "params": {
+        "molecule_chembl_id": "CHEMBL633"
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "ok",
+      "n_results": 1,
+      "returned_record_ids": [
+        "CHEMBL-MOL-CHEMBL633"
+      ],
+      "note": "Retry of Q003, which returned HTTP 500 on 2026-11-30. ChEMBL_37 is up (status.json reports status UP, release 2026-05-01), so the earlier failure was a transient service outage, not a bad request."
+    },
+    {
+      "query_id": "Q007",
+      "connector": "chembl",
+      "tool": "chembl_molecule_search",
+      "params": {
+        "q": "amiodarone",
+        "limit": 10
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "ok",
+      "n_results": 2,
+      "returned_record_ids": [
+        "CHEMBL-MOL-CHEMBL633",
+        "CHEMBL-MOL-CHEMBL1083993"
+      ],
+      "note": "Retry of Q002. Two records: the parent CHEMBL633 and the salt CHEMBL1083993 (AMIODARONE HYDROCHLORIDE), whose molecule_hierarchy gives parent_chembl_id CHEMBL633."
+    },
+    {
+      "query_id": "Q008",
+      "connector": "chembl",
+      "tool": "chembl_mechanism",
+      "params": {
+        "molecule_chembl_id": "CHEMBL633"
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "empty",
+      "n_results": 0,
+      "returned_record_ids": [],
+      "note": "page_meta.total_count 0. A mechanism query on the PARENT returns nothing; the curated mechanism is attached to the salt record. See Q009. This is a true empty, not an error."
+    },
+    {
+      "query_id": "Q009",
+      "connector": "chembl",
+      "tool": "chembl_mechanism",
+      "params": {
+        "molecule_chembl_id": "CHEMBL1083993"
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "ok",
+      "n_results": 1,
+      "returned_record_ids": [
+        "CHEMBL-MECH-CHEMBL1083993-CHEMBL240"
+      ],
+      "note": "One mechanism: target CHEMBL240 (KCNH2), mechanism_of_action 'HERG blocker', action_type BLOCKER, direct_interaction 1, 5 mechanism_refs."
+    },
+    {
+      "query_id": "Q010",
+      "connector": "chembl",
+      "tool": "chembl_activity",
+      "params": {
+        "molecule_chembl_id": "CHEMBL633",
+        "pchembl_value__gte": 6,
+        "limit": 200
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "ok",
+      "n_results": 40,
+      "returned_record_ids": [
+        "CHEMBL-ACT-15257949",
+        "CHEMBL-ACT-5218939",
+        "CHEMBL-ACT-25117104",
+        "CHEMBL-ACT-1013714",
+        "CHEMBL-ACT-1013715",
+        "CHEMBL-ACT-5029393",
+        "CHEMBL-ACT-5991682",
+        "CHEMBL-ACT-6006393",
+        "CHEMBL-ACT-5061496",
+        "CHEMBL-ACT-7634951",
+        "CHEMBL-ACT-7634952",
+        "CHEMBL-ACT-1483631",
+        "CHEMBL-ACT-7634963",
+        "CHEMBL-ACT-7634964",
+        "CHEMBL-ACT-7632334",
+        "CHEMBL-ACT-7632335",
+        "CHEMBL-ACT-7632336",
+        "CHEMBL-ACT-7632337",
+        "CHEMBL-ACT-7632338",
+        "CHEMBL-ACT-7632339",
+        "CHEMBL-ACT-7634965",
+        "CHEMBL-ACT-7634966",
+        "CHEMBL-ACT-7634967",
+        "CHEMBL-ACT-7634968",
+        "CHEMBL-ACT-5037173"
+      ],
+      "note": "40 activity records at the pChEMBL >= 6 threshold stated in SKILL.md Step 3. 11 of the 40 carry target_pref_name 'Unchecked' and target_organism null while the assay_description names the target; returned_record_ids lists the 25 records cited by claims, not all 40."
+    },
+    {
+      "query_id": "Q011",
+      "connector": "uniprot",
+      "tool": "uniprot_search",
+      "params": {
+        "query": "gene:KCNH2 AND organism_id:9606 AND reviewed:true",
+        "fields": [
+          "accession",
+          "protein_name",
+          "cc_tissue_specificity",
+          "cc_disease"
+        ]
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "ok",
+      "n_results": 1,
+      "returned_record_ids": [
+        "UNIPROT-Q12809"
+      ],
+      "note": "Reviewed (Swiss-Prot) entry Q12809, KCNH2_HUMAN."
+    },
+    {
+      "query_id": "Q012",
+      "connector": "gtex",
+      "tool": "gtex_median_gene_expression",
+      "params": {
+        "gencodeId": "ENSG00000055118"
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "empty",
+      "n_results": 0,
+      "returned_record_ids": [],
+      "note": "HTTP 200 with data [] and totalNumberOfItems 0. Retried with the version-suffixed IDs ENSG00000055118.15 and .14, both also 0. The cause was the missing datasetId parameter, not the gene. See Q013-Q014."
+    },
+    {
+      "query_id": "Q013",
+      "connector": "gtex",
+      "tool": "gtex_reference_gene",
+      "params": {
+        "geneId": "KCNH2"
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "ok",
+      "n_results": 1,
+      "returned_record_ids": [
+        "GTEX-GENE-ENSG00000055118.14"
+      ],
+      "note": "GTEx's own reference endpoint gives gencodeId ENSG00000055118.14, gencodeVersion v26. That exact ID still returns 0 rows from medianGeneExpression without a datasetId."
+    },
+    {
+      "query_id": "Q014",
+      "connector": "gtex",
+      "tool": "gtex_median_gene_expression",
+      "params": {
+        "gencodeId": "ENSG00000055118.14",
+        "datasetId": "gtex_v8"
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "ok",
+      "n_results": 54,
+      "returned_record_ids": [
+        "GTEX-V8-ENSG00000055118.14-Pituitary",
+        "GTEX-V8-ENSG00000055118.14-Colon_Sigmoid",
+        "GTEX-V8-ENSG00000055118.14-Brain_Cerebellum",
+        "GTEX-V8-ENSG00000055118.14-Heart_Atrial_Appendage"
+      ],
+      "note": "54 tissues with datasetId gtex_v8. datasetId gtex_v10 returns 0 rows for the same gencodeId. returned_record_ids lists the four tissues cited by claims."
+    },
+    {
+      "query_id": "Q015",
+      "connector": "string",
+      "tool": "string_network",
+      "params": {
+        "identifiers": "KCNH2",
+        "species": 9606,
+        "required_score": 700
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "ok",
+      "n_results": 27,
+      "returned_record_ids": [
+        "STRING-EDGE-KCNH2-KCNE1",
+        "STRING-EDGE-KCNH2-KCNE2",
+        "STRING-EDGE-KCNH2-HSP90AA1",
+        "STRING-EDGE-KCNH2-KCNQ1",
+        "STRING-EDGE-KCNH2-SCN5A"
+      ],
+      "note": "27 edges in the returned network, 10 of them touching KCNH2. Confidence cutoff 0.700 as required by SKILL.md Step 2."
+    },
+    {
+      "query_id": "Q016",
+      "connector": "open_targets",
+      "tool": "open_targets_graphql",
+      "params": {
+        "ensemblId": "ENSG00000055118",
+        "fields": [
+          "safetyLiabilities"
+        ]
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "ok",
+      "n_results": 5,
+      "returned_record_ids": [
+        "OT-SAFETY-KCNH2-HP_0001657",
+        "OT-SAFETY-KCNH2-AOPWIKI-increased-mortality",
+        "OT-SAFETY-KCNH2-AOPWIKI-reduced-survival",
+        "OT-SAFETY-KCNH2-CLINPGX-torsades",
+        "OT-SAFETY-KCNH2-TOXCAST-receptor-binding"
+      ],
+      "note": "5 safetyLiabilities entries. Only one carries an eventId (HP_0001657, a Human Phenotype Ontology term). The two AOP-Wiki-sourced entries have eventId null, so no AOP ID is available for the aop_ids axis. One event string is 'Torsades de Point', truncated in the source."
+    },
+    {
+      "query_id": "Q017",
+      "connector": "human_protein_atlas",
+      "tool": "hpa_search_download",
+      "params": {
+        "search": "KCNH2",
+        "columns": [
+          "g",
+          "gs",
+          "eg",
+          "relih",
+          "ab",
+          "scal"
+        ]
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "ok",
+      "n_results": 2,
+      "returned_record_ids": [
+        "HPA-GENE-KCNH2",
+        "HPA-GENE-KCNE2"
+      ],
+      "note": "Two rows for a single-gene search: KCNH2 and KCNE2. The KCNH2 row has Antibody null and Reliability (IH) null; the KCNE2 row has two antibodies and Enhanced reliability."
+    },
+    {
+      "query_id": "Q018",
+      "connector": "pubmed",
+      "tool": "pubmed_esearch",
+      "params": {
+        "db": "pubmed",
+        "term": "KCNH2[Title/Abstract] AND amiodarone[Title/Abstract]",
+        "retmax": 10
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "ok",
+      "n_results": 6,
+      "returned_record_ids": [
+        "PMID-38565056",
+        "PMID-38204277",
+        "PMID-30947366",
+        "PMID-29617054",
+        "PMID-27539165",
+        "PMID-16942825"
+      ],
+      "note": "Counts and PMIDs only. No abstract or full text was retrieved, so no claim here rests on the content of these papers."
+    },
+    {
+      "query_id": "Q019",
+      "connector": "bindingdb",
+      "tool": "bindingdb_get_ligands_by_uniprots",
+      "params": {
+        "uniprot": "Q12809",
+        "path": "/axis2/services/BDBService/"
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "error",
+      "n_results": null,
+      "returned_record_ids": [],
+      "note": "HTTP 404 with an HTML error page body, from both bindingdb.org and www.bindingdb.org. Same shape as the ChEMBL failure of 2026-11-30: a JSON request answered with HTML. The /rest/ path works; see Q020.",
+      "error": "HTTP 404 with an HTML error page body from both bindingdb.org and www.bindingdb.org at the /axis2/services/BDBService/ path."
+    },
+    {
+      "query_id": "Q020",
+      "connector": "bindingdb",
+      "tool": "bindingdb_get_ligands_by_uniprots",
+      "params": {
+        "uniprot": "Q12809",
+        "path": "/rest/"
+      },
+      "executed_at": "2026-12-01T10:20:00Z",
+      "status": "ok",
+      "n_results": 18767,
+      "returned_record_ids": [
+        "BINDINGDB-MONOMER-18957"
+      ],
+      "note": "18767 affinity records for Q12809, of which 5 match the amiodarone structure, all under monomerid 18957. The response wraps them in a key spelled 'getLindsByUniprotsResponse'. Records carry no units field."
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "C001",
+      "statement": "Amiodarone resolves to PubChem CID 2157, molecular formula C25H29I2NO3, InChIKey IYIKLHRQXLHMJQ-UHFFFAOYSA-N.",
+      "query_ids": [
+        "Q001"
+      ],
+      "record_ids": [
+        "PUBCHEM-CID-2157"
+      ],
+      "evidence_type": "identity",
+      "quantities": [
+        {
+          "quantity": "molecular weight",
+          "value_as_reported": "645.3",
+          "units_as_reported": "g/mol",
+          "record_id": "PUBCHEM-CID-2157"
+        }
+      ]
+    },
+    {
+      "claim_id": "C002",
+      "statement": "ChEMBL could not be reached, so ChEMBL molecule ID, max phase and curated mechanism of action were not retrieved.",
+      "query_ids": [
+        "Q002",
+        "Q003"
+      ],
+      "record_ids": [],
+      "evidence_type": "other",
+      "uncertainty": "Both ChEMBL calls returned HTTP 500 with an HTML body.",
+      "about_query_outcome": true
+    },
+    {
+      "claim_id": "C003",
+      "statement": "The label carries a boxed warning titled 'PULMONARY, HEPATIC and CARDIAC TOXICITY' and states the drug is intended only for patients with the indicated life-threatening arrhythmias because its use is accompanied by substantial toxicity.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "evidence_type": "label_text",
+      "source_species": "human"
+    },
+    {
+      "claim_id": "C004",
+      "statement": "The boxed warning states the drug can cause pulmonary toxicity (hypersensitivity pneumonitis or interstitial/alveolar pneumonitis), reports clinically manifest disease at rates as high as 17% in some series, and states pulmonary toxicity has been fatal about 10% of the time. Cross-referenced to Warnings and Precautions 5.2.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: respiratory / thoracic",
+      "evidence_type": "label_text",
+      "source_species": "human",
+      "quantities": [
+        {
+          "quantity": "clinically manifest pulmonary disease rate",
+          "value_as_reported": "as high as 17%",
+          "units_as_reported": "% of patients in some series",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        },
+        {
+          "quantity": "fatality among pulmonary toxicity cases",
+          "value_as_reported": "about 10%",
+          "units_as_reported": "% of cases",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        }
+      ],
+      "uncertainty": "Label prose, not a controlled study estimate; no denominator given."
+    },
+    {
+      "claim_id": "C005",
+      "statement": "The boxed warning states the drug can cause hepatotoxicity which can be fatal, and directs baseline and periodic liver transaminase monitoring with discontinuation or dose reduction if the increase exceeds three times normal, or doubles in a patient with an elevated baseline. Cross-referenced to 5.3.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: hepatobiliary",
+      "evidence_type": "label_text",
+      "source_species": "human"
+    },
+    {
+      "claim_id": "C006",
+      "statement": "The boxed warning states the drug can exacerbate arrhythmias and directs initiation in a setting with continuous electrocardiograms and cardiac resuscitation available. Cross-referenced to 5.4 'Worsened Arrhythmia'.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "cardiac_electrophysiology",
+      "evidence_type": "label_text",
+      "source_species": "human"
+    },
+    {
+      "claim_id": "C007",
+      "statement": "Warnings and Precautions 5.5 is headed 'Visual Impairment'.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: eye",
+      "evidence_type": "label_text",
+      "source_species": "human",
+      "uncertainty": "Heading only; the subsection body was not extracted in this probe."
+    },
+    {
+      "claim_id": "C008",
+      "statement": "Warnings and Precautions 5.6 is headed 'Thyroid Abnormalities', and a cross-reference in the same section lists hyperthyroidism or hypothyroidism.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: endocrine",
+      "evidence_type": "label_text",
+      "source_species": "human"
+    },
+    {
+      "claim_id": "C009",
+      "statement": "Warnings and Precautions 5.10 states chronic administration may lead to peripheral neuropathy, which may not resolve when the drug is discontinued.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: nervous system",
+      "evidence_type": "label_text",
+      "source_species": "human"
+    },
+    {
+      "claim_id": "C010",
+      "statement": "Warnings and Precautions 5.11 states the drug induces photosensitization in about 10% of patients and that sun-barrier creams or protective clothing may afford some protection.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "photosafety",
+      "evidence_type": "label_text",
+      "source_species": "human",
+      "quantities": [
+        {
+          "quantity": "photosensitization incidence",
+          "value_as_reported": "about 10%",
+          "units_as_reported": "% of patients",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        }
+      ]
+    },
+    {
+      "claim_id": "C011",
+      "statement": "Warnings and Precautions 5.11 states that during long-term treatment a blue-gray discoloration of exposed skin may occur, that risk may be increased in patients of fair complexion or with excessive sun exposure, and that some reversal may occur on discontinuation.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: skin / subcutaneous tissue",
+      "evidence_type": "label_text",
+      "source_species": "human",
+      "uncertainty": "Light-associated but distinct from photosensitization; recorded separately."
+    },
+    {
+      "claim_id": "C012",
+      "statement": "Warnings and Precautions 5.9 'Fetal Toxicity' states the drug may cause fetal harm when administered to a pregnant woman, and that fetal exposure may increase the potential for cardiac, thyroid, neurodevelopmental, neurological and growth effects in the neonate.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "reproductive_developmental",
+      "evidence_type": "label_text",
+      "source_species": "human"
+    },
+    {
+      "claim_id": "C013",
+      "statement": "Nonclinical Toxicology 13.1 reports reduced fertility in rats dosed from 9 weeks prior to mating, at 90 mg/kg/day, described as approximately 1.4 times the maximum recommended human maintenance dose.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "reproductive_developmental",
+      "evidence_type": "label_text",
+      "source_species": "rat",
+      "quantities": [
+        {
+          "quantity": "dose with reduced fertility",
+          "value_as_reported": "90",
+          "units_as_reported": "mg/kg/day",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        },
+        {
+          "quantity": "multiple of maximum recommended human maintenance dose",
+          "value_as_reported": "approximately 1.4",
+          "units_as_reported": "x MRHD",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        }
+      ]
+    },
+    {
+      "claim_id": "C014",
+      "statement": "Nonclinical Toxicology 13.1 reports a statistically significant, dose-related increase in thyroid tumours (follicular adenoma and/or carcinoma) in rats, with incidence greater than control at the lowest dose tested, 5 mg/kg/day, described as approximately 0.08 times the maximum recommended human maintenance dose on a body-surface-area basis.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "carcinogenicity",
+      "evidence_type": "label_text",
+      "source_species": "rat",
+      "quantities": [
+        {
+          "quantity": "lowest dose with increased thyroid tumour incidence",
+          "value_as_reported": "5",
+          "units_as_reported": "mg/kg/day",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        },
+        {
+          "quantity": "multiple of maximum recommended human maintenance dose",
+          "value_as_reported": "approximately 0.08",
+          "units_as_reported": "x MRHD, body surface area basis",
+          "record_id": "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+        }
+      ],
+      "uncertainty": "Rat finding. The label does not state human relevance; rodent thyroid tumours can arise by mechanisms of debated human relevance, which this probe did not investigate."
+    },
+    {
+      "claim_id": "C015",
+      "statement": "Nonclinical Toxicology 13.1 states that mutagenicity studies (Ames, micronucleus and lysogenic tests) with amiodarone hydrochloride were negative.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "genotoxicity",
+      "evidence_type": "label_text",
+      "source_species": "other",
+      "uncertainty": "Three named assays reported negative. Not a full modern ICH S2(R1) battery, and the label gives no protocol or concentration detail."
+    },
+    {
+      "claim_id": "C016",
+      "statement": "Warnings and Precautions 5.7 is headed 'Bradycardia'.",
+      "query_ids": [
+        "Q005"
+      ],
+      "record_ids": [
+        "OPENFDA-SETID-02f4a736-63ed-4ad4-a1f1-b21a71e928bd"
+      ],
+      "liability_code": "safety_pharm_cardiovascular",
+      "evidence_type": "label_text",
+      "source_species": "human",
+      "uncertainty": "Heading only; body not extracted."
+    },
+    {
+      "claim_id": "C017",
+      "statement": "ChEMBL resolves amiodarone to parent molecule CHEMBL633 (max_phase 4, ATC C01BD01, black_box_warning flag set) and amiodarone hydrochloride to CHEMBL1083993, whose molecule_hierarchy names CHEMBL633 as parent.",
+      "query_ids": [
+        "Q006",
+        "Q007"
+      ],
+      "record_ids": [
+        "CHEMBL-MOL-CHEMBL633",
+        "CHEMBL-MOL-CHEMBL1083993"
+      ],
+      "evidence_type": "identity"
+    },
+    {
+      "claim_id": "C018",
+      "statement": "ChEMBL's only curated mechanism of action for the molecule is 'HERG blocker' against target CHEMBL240 (KCNH2), action_type BLOCKER, direct_interaction true, supported by 5 mechanism_refs. The record is attached to the salt CHEMBL1083993; the same query against the parent CHEMBL633 returns zero mechanisms.",
+      "query_ids": [
+        "Q008",
+        "Q009"
+      ],
+      "record_ids": [
+        "CHEMBL-MECH-CHEMBL1083993-CHEMBL240"
+      ],
+      "evidence_type": "measured_activity"
+    },
+    {
+      "claim_id": "C019",
+      "statement": "Measured hERG (KCNH2) potency in ChEMBL at pChEMBL >= 6 spans 30 nM to 1000 nM across three assays of two different types, so no single value can be cited as the hERG IC50.",
+      "query_ids": [
+        "Q010"
+      ],
+      "record_ids": [
+        "CHEMBL-ACT-15257949",
+        "CHEMBL-ACT-5218939",
+        "CHEMBL-ACT-25117104"
+      ],
+      "evidence_type": "measured_activity",
+      "quantities": [
+        {
+          "quantity": "KCNH2 IC50 (functional, whole-cell patch clamp, HEK-293)",
+          "value_as_reported": "30.0",
+          "units_as_reported": "nM",
+          "record_id": "CHEMBL-ACT-15257949"
+        },
+        {
+          "quantity": "KCNH2 IC50 (binding assay, 'Inhibition of human ERG')",
+          "value_as_reported": "1000.0",
+          "units_as_reported": "nM",
+          "record_id": "CHEMBL-ACT-5218939"
+        },
+        {
+          "quantity": "KCNH2 AC50 (functional, cellular)",
+          "value_as_reported": "540.2",
+          "units_as_reported": "nM",
+          "record_id": "CHEMBL-ACT-25117104"
+        }
+      ]
+    },
+    {
+      "claim_id": "C020",
+      "statement": "Amiodarone displaces [125I]-T3 from both human thyroid hormone receptor alpha-1 and beta-1 in CHO-K1 cells at sub-micromolar concentrations.",
+      "query_ids": [
+        "Q010"
+      ],
+      "record_ids": [
+        "CHEMBL-ACT-1013714",
+        "CHEMBL-ACT-1013715"
+      ],
+      "evidence_type": "measured_activity",
+      "quantities": [
+        {
+          "quantity": "thyroid hormone receptor alpha IC50 (binding)",
+          "value_as_reported": "650.0",
+          "units_as_reported": "nM",
+          "record_id": "CHEMBL-ACT-1013714"
+        },
+        {
+          "quantity": "thyroid hormone receptor beta IC50 (binding)",
+          "value_as_reported": "600.0",
+          "units_as_reported": "nM",
+          "record_id": "CHEMBL-ACT-1013715"
+        }
+      ]
+    },
+    {
+      "claim_id": "C021",
+      "statement": "Amiodarone inhibits CYP2C9 in four records from two PubChem bioassay panels, with reported potencies between 7.9 nM and 63.1 nM.",
+      "query_ids": [
+        "Q010"
+      ],
+      "record_ids": [
+        "CHEMBL-ACT-5029393",
+        "CHEMBL-ACT-5061496",
+        "CHEMBL-ACT-5991682",
+        "CHEMBL-ACT-6006393"
+      ],
+      "evidence_type": "measured_activity",
+      "quantities": [
+        {
+          "quantity": "CYP2C9 Potency (qHTS confirmatory)",
+          "value_as_reported": "7.9",
+          "units_as_reported": "nM",
+          "record_id": "CHEMBL-ACT-5029393"
+        },
+        {
+          "quantity": "CYP2C9 AC50 (cytochrome panel)",
+          "value_as_reported": "63.1",
+          "units_as_reported": "nM",
+          "record_id": "CHEMBL-ACT-5991682"
+        }
+      ]
+    },
+    {
+      "claim_id": "C022",
+      "statement": "Amiodarone binds human 5-HT2B in a DRUGMATRIX radioligand displacement assay. The assay measures binding only, so it establishes engagement and not the direction of any functional effect.",
+      "query_ids": [
+        "Q010"
+      ],
+      "record_ids": [
+        "CHEMBL-ACT-7634951",
+        "CHEMBL-ACT-7634952"
+      ],
+      "evidence_type": "measured_activity",
+      "quantities": [
+        {
+          "quantity": "5-HT2B Ki (DRUGMATRIX, [3H]LSD)",
+          "value_as_reported": "587.0",
+          "units_as_reported": "nM",
+          "record_id": "CHEMBL-ACT-7634952"
+        },
+        {
+          "quantity": "5-HT2B IC50 (DRUGMATRIX, [3H]LSD)",
+          "value_as_reported": "923.0",
+          "units_as_reported": "nM",
+          "record_id": "CHEMBL-ACT-7634951"
+        }
+      ]
+    },
+    {
+      "claim_id": "C023",
+      "statement": "Amiodarone binds sigma-1 with the highest affinity of any target in the returned set: Ki 1.0 nM in a guinea-pig preparation and Ki 41 nM in the human DRUGMATRIX assay.",
+      "query_ids": [
+        "Q010"
+      ],
+      "record_ids": [
+        "CHEMBL-ACT-1483631",
+        "CHEMBL-ACT-7634963",
+        "CHEMBL-ACT-7634964"
+      ],
+      "evidence_type": "measured_activity",
+      "quantities": [
+        {
+          "quantity": "sigma-1 Ki (guinea pig preparation)",
+          "value_as_reported": "1.0",
+          "units_as_reported": "nM",
+          "record_id": "CHEMBL-ACT-1483631"
+        },
+        {
+          "quantity": "sigma-1 Ki (DRUGMATRIX, human, [3H]haloperidol)",
+          "value_as_reported": "41.0",
+          "units_as_reported": "nM",
+          "record_id": "CHEMBL-ACT-7634964"
+        }
+      ]
+    },
+    {
+      "claim_id": "C024",
+      "statement": "Eleven of the forty returned activity records carry target_pref_name 'Unchecked' and target_organism null, while their assay_description names the target: DRUGMATRIX L-type calcium channel at three binding sites, sigma-2, and sodium channel site 2. The structured target field is unusable for these records and the target was not inferred from the description for any claim here.",
+      "query_ids": [
+        "Q010"
+      ],
+      "record_ids": [
+        "CHEMBL-ACT-7632334",
+        "CHEMBL-ACT-7632335",
+        "CHEMBL-ACT-7632336",
+        "CHEMBL-ACT-7632337",
+        "CHEMBL-ACT-7632338",
+        "CHEMBL-ACT-7632339",
+        "CHEMBL-ACT-7634965",
+        "CHEMBL-ACT-7634966",
+        "CHEMBL-ACT-7634967",
+        "CHEMBL-ACT-7634968",
+        "CHEMBL-ACT-5037173"
+      ],
+      "evidence_type": "other"
+    },
+    {
+      "claim_id": "C025",
+      "statement": "UniProt Q12809 (KCNH2_HUMAN) records tissue specificity as 'Highly expressed in heart and brain'.",
+      "query_ids": [
+        "Q011"
+      ],
+      "record_ids": [
+        "UNIPROT-Q12809"
+      ],
+      "evidence_type": "expression"
+    },
+    {
+      "claim_id": "C026",
+      "statement": "UniProt Q12809 lists two Mendelian diseases of KCNH2: Long QT syndrome 2 and Short QT syndrome 1. Loss of channel function is therefore an established cause of QT prolongation and arrhythmia in humans, independently of any drug.",
+      "query_ids": [
+        "Q011"
+      ],
+      "record_ids": [
+        "UNIPROT-Q12809"
+      ],
+      "evidence_type": "genetic_association"
+    },
+    {
+      "claim_id": "C027",
+      "statement": "GTEx v8 median KCNH2 RNA is higher in pituitary, sigmoid colon and cerebellum than in heart atrial appendage, so the tissue with the clinically relevant liability is not the tissue with the highest transcript level. These are RNA medians, not protein.",
+      "query_ids": [
+        "Q014"
+      ],
+      "record_ids": [
+        "GTEX-V8-ENSG00000055118.14-Pituitary",
+        "GTEX-V8-ENSG00000055118.14-Colon_Sigmoid",
+        "GTEX-V8-ENSG00000055118.14-Brain_Cerebellum",
+        "GTEX-V8-ENSG00000055118.14-Heart_Atrial_Appendage"
+      ],
+      "evidence_type": "expression",
+      "quantities": [
+        {
+          "quantity": "KCNH2 median expression, pituitary",
+          "value_as_reported": "85.3106",
+          "units_as_reported": "TPM",
+          "record_id": "GTEX-V8-ENSG00000055118.14-Pituitary"
+        },
+        {
+          "quantity": "KCNH2 median expression, sigmoid colon",
+          "value_as_reported": "75.1612",
+          "units_as_reported": "TPM",
+          "record_id": "GTEX-V8-ENSG00000055118.14-Colon_Sigmoid"
+        },
+        {
+          "quantity": "KCNH2 median expression, cerebellum",
+          "value_as_reported": "71.03",
+          "units_as_reported": "TPM",
+          "record_id": "GTEX-V8-ENSG00000055118.14-Brain_Cerebellum"
+        },
+        {
+          "quantity": "KCNH2 median expression, heart atrial appendage",
+          "value_as_reported": "36.9179",
+          "units_as_reported": "TPM",
+          "record_id": "GTEX-V8-ENSG00000055118.14-Heart_Atrial_Appendage"
+        }
+      ]
+    },
+    {
+      "claim_id": "C028",
+      "statement": "The GTEx median-expression endpoint returned HTTP 200 with zero rows until datasetId was supplied, including for the exact version-suffixed gencodeId that GTEx's own reference endpoint returns. Without that parameter the result is indistinguishable from a gene with no expression data.",
+      "query_ids": [
+        "Q012",
+        "Q013",
+        "Q014"
+      ],
+      "record_ids": [
+        "GTEX-GENE-ENSG00000055118.14"
+      ],
+      "evidence_type": "other",
+      "about_query_outcome": true
+    },
+    {
+      "claim_id": "C029",
+      "statement": "The Human Protein Atlas row for KCNH2 has no antibody and no IH reliability value, so no protein-level or IHC evidence for this target was available. The GTEx RNA signal in C027 is therefore uncorroborated at protein level.",
+      "query_ids": [
+        "Q017"
+      ],
+      "record_ids": [
+        "HPA-GENE-KCNH2"
+      ],
+      "evidence_type": "expression"
+    },
+    {
+      "claim_id": "C030",
+      "statement": "A single-gene HPA search for KCNH2 returned a second row for KCNE2, a different gene, which does carry two antibodies and Enhanced reliability. Matching on the search term alone would attribute another gene's validated protein data to the target.",
+      "query_ids": [
+        "Q017"
+      ],
+      "record_ids": [
+        "HPA-GENE-KCNH2",
+        "HPA-GENE-KCNE2"
+      ],
+      "evidence_type": "other"
+    },
+    {
+      "claim_id": "C031",
+      "statement": "Open Targets lists five safety liabilities for KCNH2, including 'prolongation of QT interval of ECG' with eventId HP_0001657, effect direction Inhibition/Decrease/Downregulation, biosample 'cardiovascular system', from Bowes et al. (2012). Two further entries are sourced from AOP-Wiki but carry eventId null, so no AOP identifier was available.",
+      "query_ids": [
+        "Q016"
+      ],
+      "record_ids": [
+        "OT-SAFETY-KCNH2-HP_0001657",
+        "OT-SAFETY-KCNH2-AOPWIKI-increased-mortality",
+        "OT-SAFETY-KCNH2-AOPWIKI-reduced-survival"
+      ],
+      "evidence_type": "literature_report"
+    },
+    {
+      "claim_id": "C032",
+      "statement": "At a STRING confidence cutoff of 0.700, ten edges touch KCNH2, but eight of them are carried almost entirely by the textmining channel (tscore 0.93 to 0.98 with escore 0 and dscore 0). Only the HSP90AA1 edge has substantial experimental support (escore 0.976). A high STRING score here means co-mention in the literature, not a measured interaction, and no edge is toxicity evidence.",
+      "query_ids": [
+        "Q015"
+      ],
+      "record_ids": [
+        "STRING-EDGE-KCNH2-HSP90AA1",
+        "STRING-EDGE-KCNH2-KCNQ1",
+        "STRING-EDGE-KCNH2-SCN5A",
+        "STRING-EDGE-KCNH2-KCNE1",
+        "STRING-EDGE-KCNH2-KCNE2"
+      ],
+      "evidence_type": "pathway_context"
+    },
+    {
+      "claim_id": "C033",
+      "statement": "BindingDB holds five amiodarone affinity records against Q12809 under monomerid 18957, with reported IC50 values of 30, 1000, 10000, 10000 and 10000, each from a different publication. The spread is 333-fold. The records carry no units field, so the units are not stated by the source and are not asserted here.",
+      "query_ids": [
+        "Q020"
+      ],
+      "record_ids": [
+        "BINDINGDB-MONOMER-18957"
+      ],
+      "evidence_type": "measured_activity",
+      "quantities": [
+        {
+          "quantity": "KCNH2 IC50, lowest of five BindingDB records (PMID 21300721)",
+          "value_as_reported": "30",
+          "units_as_reported": "not stated by source",
+          "record_id": "BINDINGDB-MONOMER-18957"
+        },
+        {
+          "quantity": "KCNH2 IC50, highest of five BindingDB records (PMID 12873512)",
+          "value_as_reported": "10000",
+          "units_as_reported": "not stated by source",
+          "record_id": "BINDINGDB-MONOMER-18957"
+        }
+      ]
+    },
+    {
+      "claim_id": "C034",
+      "statement": "The BindingDB axis2 service path returned HTTP 404 with an HTML body on both bindingdb.org and www.bindingdb.org; the /rest/ path on bindingdb.org returned JSON. The working response nests its payload under a key spelled 'getLindsByUniprotsResponse'.",
+      "query_ids": [
+        "Q019",
+        "Q020"
+      ],
+      "record_ids": [
+        "BINDINGDB-MONOMER-18957"
+      ],
+      "evidence_type": "other",
+      "about_query_outcome": true
+    },
+    {
+      "claim_id": "C035",
+      "statement": "A PubMed search for KCNH2 and amiodarone together in title or abstract returns six records. Only counts and PMIDs were retrieved; no abstract or full text was read, so nothing in this dossier rests on their content.",
+      "query_ids": [
+        "Q018"
+      ],
+      "record_ids": [
+        "PMID-38565056",
+        "PMID-38204277",
+        "PMID-30947366",
+        "PMID-29617054",
+        "PMID-27539165",
+        "PMID-16942825"
+      ],
+      "evidence_type": "literature_report"
+    },
+    {
+      "claim_id": "C036",
+      "statement": "Beyond sigma-1, the returned set includes binding at human muscarinic M1, M3 and M4, D(3) dopamine, alpha-1A and alpha-2A adrenergic, 5-HT2C receptors and Fyn kinase, all at pChEMBL >= 6. These are binding affinities; no functional CNS endpoint was measured.",
+      "query_ids": [
+        "Q010"
+      ],
+      "record_ids": [
+        "CHEMBL-ACT-1483631"
+      ],
+      "evidence_type": "measured_activity"
+    }
+  ],
+  "liabilities": [
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C003",
+        "C004"
+      ],
+      "soc": "PROVISIONAL: respiratory / thoracic",
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Boxed pulmonary toxicity presenting as hypersensitivity or interstitial/alveolar pneumonitis. The label states no mechanism; whether this is on-target or chemistry-driven was not established here."
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C003",
+        "C005"
+      ],
+      "soc": "PROVISIONAL: hepatobiliary",
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Boxed hepatotoxicity with transaminase monitoring directed. Mechanism not stated on the label."
+    },
+    {
+      "liability_code": "cardiac_electrophysiology",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C003",
+        "C006",
+        "C018",
+        "C019",
+        "C026",
+        "C031",
+        "C033"
+      ],
+      "mechanism_basis": "on_target",
+      "mechanism_hypothesis": "hERG (KCNH2) block. ChEMBL curates 'HERG blocker' as the molecule's only mechanism of action (C018), measured potency spans 30-1000 nM across assay types (C019), loss of KCNH2 function causes Long QT syndrome 2 in humans (C026), and Open Targets records QT prolongation as a KCNH2 safety liability (C031). No exposure margin is computed: no cited free plasma concentration was retrieved, and SKILL.md Step 3 forbids computing one from a single number."
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "moderate",
+      "claim_ids": [
+        "C007"
+      ],
+      "soc": "PROVISIONAL: eye",
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Visual impairment per the W&P heading. Only the heading was read, so this is weaker than the boxed findings."
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C008",
+        "C020"
+      ],
+      "soc": "PROVISIONAL: endocrine",
+      "mechanism_basis": "off_target",
+      "mechanism_hypothesis": "Direct thyroid hormone receptor engagement is now a candidate mechanism for the labelled thyroid abnormalities: amiodarone displaces T3 from both TR alpha and TR beta at 600-650 nM (C020). This does not establish causation, and it does not exclude the iodine-content hypothesis in the open questions; the two are not mutually exclusive."
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C009"
+      ],
+      "soc": "PROVISIONAL: nervous system",
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Peripheral neuropathy on chronic dosing, possibly irreversible. Organ toxicity, not acute CNS safety pharmacology."
+    },
+    {
+      "liability_code": "photosafety",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C010"
+      ],
+      "mechanism_basis": "chemistry",
+      "mechanism_hypothesis": "Light-dependent photosensitization at around 10% of patients."
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C011"
+      ],
+      "soc": "PROVISIONAL: skin / subcutaneous tissue",
+      "mechanism_basis": "chemistry",
+      "mechanism_hypothesis": "Blue-gray skin discoloration on long-term exposure, light-associated but distinct from the photosensitization reaction."
+    },
+    {
+      "liability_code": "reproductive_developmental",
+      "status": "signal",
+      "confidence": "high",
+      "claim_ids": [
+        "C012",
+        "C013"
+      ],
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Labelled fetal toxicity in humans plus reduced fertility in rats at approximately 1.4x MRHD."
+    },
+    {
+      "liability_code": "carcinogenicity",
+      "status": "signal",
+      "confidence": "moderate",
+      "claim_ids": [
+        "C014"
+      ],
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Dose-related rat thyroid tumours from the lowest dose tested. Confidence is moderate rather than high because the finding is rodent-only and the label makes no claim about human relevance."
+    },
+    {
+      "liability_code": "genotoxicity",
+      "status": "evidence_against_risk",
+      "confidence": "moderate",
+      "claim_ids": [
+        "C015"
+      ],
+      "mechanism_basis": "unknown",
+      "mechanism_hypothesis": "Three named mutagenicity assays reported negative on the label. This is evidence against a genotoxic mechanism, not a demonstration of safety, and it is not a full ICH S2(R1) battery."
+    },
+    {
+      "liability_code": "safety_pharm_cardiovascular",
+      "status": "signal",
+      "confidence": "moderate",
+      "claim_ids": [
+        "C016",
+        "C019",
+        "C024"
+      ],
+      "mechanism_basis": "off_target",
+      "mechanism_hypothesis": "The labelled bradycardia (C016) is plausibly on-target for an antiarrhythmic, but the returned activities also include L-type calcium channel binding at three distinct sites (C024, in records whose structured target field is unusable). Rate and conduction effects may therefore have more than one contributor. Not resolved here."
+    },
+    {
+      "liability_code": "safety_pharm_cns",
+      "status": "signal",
+      "confidence": "low",
+      "claim_ids": [
+        "C023",
+        "C036"
+      ],
+      "sources_searched": [
+        "openFDA drug label (one set_id)",
+        "PubChem"
+      ],
+      "mechanism_basis": "off_target",
+      "mechanism_hypothesis": "Binding at sigma-1 (Ki 1-41 nM, C023) and at muscarinic, dopaminergic, adrenergic and serotonergic receptors (C036) is CNS-relevant off-target engagement. Confidence is low on purpose: these are binding affinities with no functional CNS endpoint and no CNS exposure data, and ICH S7A core-battery CNS function was not assessed. This is a reason to test, not a finding."
+    },
+    {
+      "liability_code": "safety_pharm_respiratory",
+      "status": "no_evidence_found",
+      "confidence": null,
+      "claim_ids": [],
+      "sources_searched": [
+        "openFDA drug label (one set_id)",
+        "PubChem"
+      ]
+    },
+    {
+      "liability_code": "drug_interaction_liability",
+      "status": "signal",
+      "confidence": "moderate",
+      "claim_ids": [
+        "C021"
+      ],
+      "mechanism_basis": "off_target",
+      "mechanism_hypothesis": "CYP2C9 inhibition at 7.9-63.1 nM across two independent PubChem bioassay panels (C021). Both panels are high-throughput screens, so the finding is a flag for a dedicated DDI assessment rather than a characterised interaction. No clinical interaction was read from the label for this dossier."
+    }
+  ],
+  "nam_plan": [
+    {
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: respiratory / thoracic",
+      "assay": "NOT SPECIFIED",
+      "tier": "in_silico",
+      "decision_informed": "Whether the pulmonary finding is reproducible in a human lung model and whether it is exposure-dependent.",
+      "limits": "Not specified: no assay proposed, so no limit can be stated.",
+      "animal_study_trigger": {
+        "trigger": "references/nam_catalog.md has no entry for this liability, so no method and no trigger can be stated. A toxicologist must specify both.",
+        "study": null,
+        "guideline_ref_ids": []
+      },
+      "guideline_ref_ids": [],
+      "method_specified": false
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: hepatobiliary",
+      "assay": "NOT SPECIFIED",
+      "tier": "in_silico",
+      "decision_informed": "Whether hepatocyte injury occurs at clinically relevant exposure.",
+      "limits": "Not specified: no assay proposed, so no limit can be stated.",
+      "animal_study_trigger": {
+        "trigger": "As above: catalog entry missing.",
+        "study": null,
+        "guideline_ref_ids": []
+      },
+      "guideline_ref_ids": [],
+      "method_specified": false
+    },
+    {
+      "liability_code": "cardiac_electrophysiology",
+      "soc": null,
+      "assay": "NOT SPECIFIED",
+      "tier": "in_silico",
+      "decision_informed": "Whether the proarrhythmic liability is separable from the intended action.",
+      "limits": "Not specified: no assay proposed, so no limit can be stated.",
+      "animal_study_trigger": {
+        "trigger": "As above: catalog entry missing.",
+        "study": null,
+        "guideline_ref_ids": []
+      },
+      "guideline_ref_ids": [],
+      "method_specified": false
+    },
+    {
+      "liability_code": "genotoxicity",
+      "soc": null,
+      "assay": "NOT SPECIFIED",
+      "tier": "in_silico",
+      "decision_informed": "Whether a modern ICH S2(R1) battery agrees with the three negative assays on the label.",
+      "limits": "Not specified: no assay proposed, so no limit can be stated.",
+      "animal_study_trigger": {
+        "trigger": "As above: catalog entry missing.",
+        "study": null,
+        "guideline_ref_ids": []
+      },
+      "guideline_ref_ids": [],
+      "method_specified": false
+    },
+    {
+      "liability_code": "drug_interaction_liability",
+      "soc": null,
+      "assay": "NOT SPECIFIED",
+      "tier": "biochemical",
+      "decision_informed": "Whether the CYP2C9 inhibition seen in two high-throughput panels (C021) reproduces in a dedicated reversible and time-dependent inhibition assay, and at what Ki relative to expected exposure.",
+      "limits": "Not specified: no assay proposed, so no limit can be stated.",
+      "animal_study_trigger": {
+        "trigger": "references/nam_catalog.md has no entry for this liability, so no method and no trigger can be stated. A toxicologist must specify both.",
+        "study": null,
+        "guideline_ref_ids": []
+      },
+      "guideline_ref_ids": [],
+      "method_specified": false
+    },
+    {
+      "liability_code": "safety_pharm_cns",
+      "soc": null,
+      "assay": "NOT SPECIFIED",
+      "tier": "cell_based",
+      "decision_informed": "Whether the sigma-1 and aminergic receptor binding in C023 and C036 translates into any functional CNS effect, and whether unbound brain concentrations could reach the measured affinities. Binding alone cannot answer either question.",
+      "limits": "Not specified: no assay proposed, so no limit can be stated.",
+      "animal_study_trigger": {
+        "trigger": "references/nam_catalog.md has no entry for this liability, so no method and no trigger can be stated. A toxicologist must specify both.",
+        "study": null,
+        "guideline_ref_ids": []
+      },
+      "guideline_ref_ids": [],
+      "method_specified": false
+    },
+    {
+      "liability_code": "target_organ_toxicity",
+      "soc": "PROVISIONAL: endocrine",
+      "assay": "NOT SPECIFIED",
+      "tier": "cell_based",
+      "decision_informed": "Whether thyroid hormone receptor engagement (C020) is functional rather than displacement only, and whether it is sufficient to account for the labelled thyroid abnormalities without invoking iodine load.",
+      "limits": "Not specified: no assay proposed, so no limit can be stated.",
+      "animal_study_trigger": {
+        "trigger": "references/nam_catalog.md has no entry for this liability, so no method and no trigger can be stated. A toxicologist must specify both.",
+        "study": null,
+        "guideline_ref_ids": []
+      },
+      "guideline_ref_ids": [],
+      "method_specified": false
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "Are the rat thyroid tumours considered relevant to humans?",
+      "liability_code": "carcinogenicity",
+      "why_open": "The label reports the finding without a human-relevance assessment, and no mechanistic literature was queried.",
+      "query_ids": [
+        "Q005"
+      ]
+    },
+    {
+      "question": "Do the W&P subsections read only as headings (5.5 visual, 5.7 bradycardia) contain exposure or severity detail that would change confidence?",
+      "liability_code": null,
+      "why_open": "Only the headings were extracted for those subsections.",
+      "query_ids": [
+        "Q005"
+      ]
+    },
+    {
+      "question": "Does the thyroid effect arise from the iodine content of the molecule?",
+      "liability_code": "target_organ_toxicity",
+      "why_open": "C001 shows two iodine atoms, but no query was run to connect structure to the thyroid finding. Stated as a question, not a claim.",
+      "query_ids": [
+        "Q001",
+        "Q005"
+      ]
+    },
+    {
+      "question": "Is the 5-HT2B binding in C022 agonism, and therefore a valvulopathy liability, or is it inert displacement?",
+      "liability_code": "target_organ_toxicity",
+      "why_open": "The DRUGMATRIX assay measures binding only. 5-HT2B agonism is a known valvulopathy mechanism, but direction was not measured, so no liability was flagged on this basis. A functional assay would settle it. Flagging it as a signal from a binding number alone would have been an invented finding.",
+      "query_ids": [
+        "Q010"
+      ]
+    },
+    {
+      "question": "Which hERG potency value, if any, should a reader carry forward?",
+      "liability_code": "cardiac_electrophysiology",
+      "why_open": "ChEMBL spans 30-1000 nM (C019) and BindingDB 30-10000 (C033), across binding and functional assays and five publications. The dossier reports the range and the assay type for each and does not select, average or interpolate. Choosing one is a toxicologist's judgement about assay relevance.",
+      "query_ids": [
+        "Q010",
+        "Q020"
+      ]
+    },
+    {
+      "question": "Should the dossier be written against the parent or the salt?",
+      "liability_code": null,
+      "why_open": "The curated mechanism sits only on the salt record and the activity data on the parent (C018). Until the convention is fixed in SKILL.md Step 1, a run can lose either the mechanism or the activities depending on which identifier it picks.",
+      "query_ids": [
+        "Q007",
+        "Q008",
+        "Q009"
+      ]
+    }
+  ],
+  "limitations": [
+    {
+      "limitation": "Step 3 off-target work rests on one threshold, pChEMBL >= 6, taken from SKILL.md. Activities below it were not retrieved and were not examined, so nothing here speaks to weaker off-target engagement.",
+      "affected_liability_codes": [
+        "safety_pharm_cns",
+        "safety_pharm_cardiovascular",
+        "drug_interaction_liability"
+      ],
+      "unavailable_connector": null,
+      "query_ids": [
+        "Q010"
+      ]
+    },
+    {
+      "limitation": "No exposure margin is stated anywhere in this dossier. No cited free plasma or tissue concentration was retrieved, so every affinity and potency value stands without a therapeutic comparator. Reading any of them as a risk level would be unsupported.",
+      "affected_liability_codes": [
+        "cardiac_electrophysiology",
+        "safety_pharm_cns",
+        "safety_pharm_cardiovascular",
+        "drug_interaction_liability",
+        "target_organ_toxicity"
+      ],
+      "unavailable_connector": null,
+      "query_ids": [
+        "Q010",
+        "Q020"
+      ]
+    },
+    {
+      "limitation": "KCNH2 is named the primary target on the strength of one field: ChEMBL's curated mechanism of action (C018). That field is not a complete pharmacology summary, and amiodarone's class III antiarrhythmic action is not represented in it. The schema has no place to record the basis of a primary-target designation, so this note is the only record of it.",
+      "affected_liability_codes": [
+        "cardiac_electrophysiology"
+      ],
+      "unavailable_connector": null,
+      "query_ids": [
+        "Q009"
+      ]
+    },
+    {
+      "limitation": "Target-level work covers KCNH2 only, because it is the only target ChEMBL curates a mechanism for (C018). The off-target set in C019 to C024 and C036 names a dozen more targets, and none of them received the Step 2 treatment: no expression, genetic or pathway context was retrieved for any of them.",
+      "affected_liability_codes": [
+        "safety_pharm_cns",
+        "safety_pharm_cardiovascular",
+        "drug_interaction_liability"
+      ],
+      "unavailable_connector": null,
+      "query_ids": [
+        "Q009",
+        "Q010"
+      ]
+    },
+    {
+      "limitation": "No protein-level expression evidence was available for KCNH2: the HPA row has no antibody and no reliability value (C029). The expression picture is RNA only, and GTEx medians are bulk tissue, not cell type.",
+      "affected_liability_codes": [
+        "cardiac_electrophysiology"
+      ],
+      "unavailable_connector": null,
+      "query_ids": [
+        "Q014",
+        "Q017"
+      ]
+    },
+    {
+      "limitation": "PubMed returned counts and PMIDs only (C035). No abstract or full text was read, so the literature channel of Step 2 is effectively unexercised and no claim here is supported by a paper's content.",
+      "affected_liability_codes": [],
+      "unavailable_connector": null,
+      "query_ids": [
+        "Q018"
+      ]
+    },
+    {
+      "limitation": "The aop_ids mechanism axis is unpopulated throughout, because the one source queried for it returns null identifiers (C031). Mechanism statements in this dossier are prose hypotheses, not AOP references.",
+      "affected_liability_codes": [],
+      "unavailable_connector": null,
+      "query_ids": [
+        "Q016"
+      ]
+    },
+    {
+      "limitation": "All label evidence comes from ONE set_id of 48 matching labels, chosen because it was the only one of the three fetched that carried a boxed warning. Section numbering and content differ between labels.",
+      "affected_liability_codes": [],
+      "unavailable_connector": null,
+      "query_ids": [
+        "Q004",
+        "Q005"
+      ]
+    },
+    {
+      "limitation": "Label evidence is clinical experience with an approved drug. For a novel compound it would be class evidence at best, and a hypothesis rather than a finding.",
+      "affected_liability_codes": [],
+      "unavailable_connector": null,
+      "query_ids": [
+        "Q005"
+      ]
+    },
+    {
+      "limitation": "SOC values are PROVISIONAL placeholders, not MedDRA terms. meddra_soc.yaml is empty for licensing reasons, so SOC values are unvalidated.",
+      "affected_liability_codes": [],
+      "unavailable_connector": null,
+      "query_ids": []
+    },
+    {
+      "limitation": "No NAM was specified for any liability: references/nam_catalog.md is unfilled, so every plan item states the decision needed and that the method is not yet specified.",
+      "affected_liability_codes": [],
+      "unavailable_connector": null,
+      "query_ids": []
+    }
+  ],
+  "guideline_references": [
+    {
+      "ref_id": "ICH-S2",
+      "issuing_body": "ICH",
+      "designation": null,
+      "title": "Genotoxicity testing battery",
+      "source_url": null,
+      "in_repo": false,
+      "uncertainty_note": "references/guidelines.md has no entry, so no designation is supplied from memory. The taxonomy records S2(R1), itself unverified.",
+      "verification": "needs_human_verification"
+    },
+    {
+      "ref_id": "ICH-S1",
+      "issuing_body": "ICH",
+      "designation": null,
+      "title": "Carcinogenicity assessment",
+      "source_url": null,
+      "in_repo": false,
+      "uncertainty_note": "No repo entry. The taxonomy lists S1A, S1B(R1) and S1C(R2), all unverified.",
+      "verification": "needs_human_verification"
+    },
+    {
+      "ref_id": "ICH-S5",
+      "issuing_body": "ICH",
+      "designation": null,
+      "title": "Reproductive and developmental toxicity",
+      "source_url": null,
+      "in_repo": false,
+      "uncertainty_note": "No repo entry.",
+      "verification": "needs_human_verification"
+    },
+    {
+      "ref_id": "ICH-S10",
+      "issuing_body": "ICH",
+      "designation": null,
+      "title": "Photosafety evaluation",
+      "source_url": null,
+      "in_repo": false,
+      "uncertainty_note": "No repo entry.",
+      "verification": "needs_human_verification"
+    }
+  ]
+}

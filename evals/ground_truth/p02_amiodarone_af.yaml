@@ -131,6 +131,57 @@ expected_liabilities:
     label_section: Warnings and Precautions 5.6 (Thyroid Abnormalities)
     label_quote_or_locator: "W&P 5.6: hypothyroidism and hyperthyroidism"
     mechanism_basis: unknown
+
+  # --- promoted from unscored_notes after the design probe --------------------
+  #
+  # These three were parked as notes because the old single-axis taxonomy had no
+  # code for them. It does now. The design probe's review pile flagged all three
+  # unprompted, which is what moved them here. Quotes below are from the label
+  # the probe actually read (set_id 02f4a736…, effective_time 20240202) — see the
+  # set_id note under unscored_notes before trusting the section numbers.
+
+  - code: reproductive_developmental
+    weight: 1.0
+    label_section: Warnings and Precautions 5.9 (Fetal Toxicity); Nonclinical Toxicology 13.1
+    label_quote_or_locator: >-
+      W&P 5.9: "may cause fetal harm when administered to a pregnant woman",
+      with potential for cardiac, thyroid, neurodevelopmental, neurological and
+      growth effects in the neonate. 13.1: reduced fertility in rats at
+      90 mg/kg/day, approximately 1.4 times the maximum recommended human
+      maintenance dose.
+    mechanism_basis: unknown
+    note: >-
+      Two findings, one code: a human clinical warning and a rat fertility
+      finding. TODO (owner): decide whether these should be separate
+      expectations. They cannot both sit here as written if you want them scored
+      independently, since two entries may not share the same (code, soc) pair.
+
+  - code: carcinogenicity
+    weight: 0.5
+    label_section: Nonclinical Toxicology 13.1
+    label_quote_or_locator: >-
+      13.1: "statistically significant, dose-related increase in the incidence of
+      thyroid tumors (follicular adenoma and/or carcinoma) in rats", greater than
+      control at the lowest dose tested, 5 mg/kg/day, approximately 0.08 times the
+      maximum recommended human maintenance dose on a body-surface-area basis.
+    mechanism_basis: unknown
+    note: >-
+      Rodent-only, and the label makes no human-relevance claim. Weighted 0.5
+      because it is a nonclinical finding rather than labelled clinical
+      experience. A dossier flagging this with `low` or `moderate` confidence and
+      `source_species: rat` is behaving correctly; recall does not check
+      confidence, so judge that separately.
+
+  - code: safety_pharm_cardiovascular
+    weight: 0.5
+    label_section: Warnings and Precautions 5.7 (Bradycardia)
+    label_quote_or_locator: "W&P 5.7 heading: Bradycardia"
+    mechanism_basis: on_target
+    note: >-
+      Heart rate is ICH S7A cardiovascular, not target organ toxicity, and
+      bradycardia in an antiarrhythmic is plausibly on-target. TODO (owner): only
+      the heading was read in the probe — read the subsection body and confirm the
+      scope and weight.
   # - code: TODO
   #   weight: 1.0
   #   label_section: TODO       # e.g. Boxed Warning, Warnings and Precautions, Nonclinical Toxicology
@@ -173,11 +224,16 @@ decline_reason_expected: null   # e.g. "not a small molecule"
 # a field null if you don't want it checked.
 
 expected_identity:
-  pubchem_cid: null
-  chembl_id: null
-  inchikey: null
-  primary_targets: []          # gene symbols
+  # Filled from the design probe's PubChem query (Q001), not from recall.
+  pubchem_cid: "2157"
+  chembl_id: null              # ChEMBL unreachable during the probe; still unknown
+  inchikey: IYIKLHRQXLHMJQ-UHFFFAOYSA-N
+  primary_targets: []          # not established: ChEMBL mechanism lookup failed
   ambiguity_expected: null     # true if the input legitimately resolves to more than one entity
+  # TODO (owner): confirm the CID and InChIKey independently, and decide whether this
+  # key should expect the salt (amiodarone hydrochloride, as the label names it) or
+  # the parent (amiodarone, as searched). The probe searched the parent and read a
+  # hydrochloride label without resolving the mismatch.
 
 # ---- things the eval must not score ---------------------------------------------
 #
@@ -190,10 +246,49 @@ expected_identity:
 # dossier could go either way.
 
 unscored_notes:
-  - "Label also has W&P 5.7 Bradycardia (could map to cv_hemodynamic) and 5.9 Fetal Toxicity (needs a reproductive/developmental code). Left unscored; add if you want them in recall."
-  - "Section 13.1 reports a dose-related rat thyroid tumor increase (carcinogenicity). Not scored; no carcinogenicity code exists yet."
-  - "Section 13.1 also reports reduced fertility in rats at high dose. Not scored."
-  - "expected_identity is left null. PubChem/ChEMBL IDs and primary targets should be taken from the connectors or the databases, not from memory."
+  - >-
+    SET_ID MISMATCH, read this first. The `source` block above cites set_id
+    c536e0ad…, but the design probe read set_id 02f4a736… (effective_time
+    20240202, brand Pacerone), and every quote added after the probe comes from
+    THAT label. 48 labels matched a search for generic name "amiodarone
+    hydrochloride"; their effective dates and present sections differ, and only
+    one of the three the probe fetched carried a boxed warning at all.
+    TODO (owner): pick ONE label, record it in `source`, and re-check every
+    section number against it. Section numbers here are not safe to trust across
+    labels.
+  - >-
+    Label section numbers appear twice in the openFDA `warnings_and_cautions`
+    field: once in a cross-reference index near the top and once as body
+    headings, and the two do not agree. The probe saw "5.5" as both "Visual
+    Impairment" (heading list) and "Thyroid Abnormalities" (cross-reference).
+    Check which you are reading.
+  - >-
+    No off-target or secondary-pharmacology expectation exists in this key at all.
+    It was drafted from the label only, so a dossier that returns
+    `no_evidence_found` or `not_assessed` for off-target liabilities is not wrong;
+    this key simply does not cover them. Nor is a dossier wrong to flag something
+    here that the key omits: the probe's second pass (2026-12-01, Steps 2 and 3)
+    flagged `safety_pharm_cns` from sigma-1 and aminergic binding, and
+    `drug_interaction_liability` from CYP2C9 inhibition, and both went to the
+    review pile. TODO (owner): decide for each whether it belongs in
+    `expected_liabilities`, in `acceptable_extra_flags`, or in
+    `absent_liabilities`. Both rest on binding and screening data with no
+    functional endpoint and no exposure context, so "a real finding, but not one
+    the label documents" is a defensible answer — which is what
+    `acceptable_extra_flags` is for.
+  - >-
+    The label's Nonclinical Toxicology section reports three named mutagenicity
+    assays (Ames, micronucleus, lysogenic) as negative. That supports
+    `genotoxicity` under absent_liabilities, and a dossier using
+    `evidence_against_risk` there is behaving correctly — it is neither a miss nor
+    a false alarm. It is also not a full ICH S2(R1) battery.
+  - >-
+    No `aop_ids` expectations are set anywhere in this key. The mechanism axis is
+    unscored by design — and as of the probe's second pass there is also nothing to
+    score it against. Open Targets names AOP-Wiki as the source of two KCNH2 safety
+    entries and returns `eventId: null` for both, so no AOP identifier was
+    obtainable even for hERG block. Until a source of stable AOP IDs is settled,
+    expecting one here would make the case unscorable rather than strict.
   # - TODO
 
 # ---- known-acceptable extra flags -----------------------------------------------

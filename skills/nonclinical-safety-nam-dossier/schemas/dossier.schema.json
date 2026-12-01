@@ -358,6 +358,11 @@
         "uncertainty": {
           "type": ["string", "null"],
           "description": "Conflicts between sources, assay caveats, or reliability flags the source published."
+        },
+        "about_query_outcome": {
+          "type": "boolean",
+          "default": false,
+          "description": "True when the claim's subject IS the outcome of its cited queries — that they failed, or returned nothing — rather than anything those queries found. Such a claim legitimately rests only on errored or empty queries, so run_eval.py exempts it from the empty-support citation check. Set it only for that case: it must not be used to excuse a substantive claim with no support."
         }
       }
     },

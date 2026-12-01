@@ -39,6 +39,14 @@ memo, follow the rule and say in the memo what could not be done.
      Even then, write "evidence against", never "safe" or "no risk".
    - `not_assessed`: the connector was unavailable, the query failed, or the domain is
      out of scope.
+
+   **An empty result only earns `no_evidence_found` once you have established the
+   query could have returned something.** HTTP 200 with zero rows is routinely
+   produced by a missing parameter, the wrong record of a salt/parent pair, or a
+   dataset that is not populated — none of which is evidence about the compound. Vary
+   the query and log each attempt before you write `no_evidence_found`, and if you
+   cannot establish that the query was capable of returning data, the status is
+   `not_assessed`.
 3. **Never invent assay data.** Do not produce IC50s, Ki values, exposure margins,
    expression values, FAERS counts or label text that a query did not return. Do not
    estimate or interpolate values. If a margin needs Cmax and you have no cited Cmax,
@@ -116,9 +124,21 @@ If the input is a target only, resolve the target in UniProt and ChEMBL, and lis
 small-molecule ligands from ChEMBL for class context. Do not choose a representative
 compound unless the user asks.
 
+**Resolve the salt and the parent, and query both.** ChEMBL's
+`molecule_hierarchy.parent_chembl_id` gives the pair. The two records do not carry
+the same data: a mechanism of action may exist only on the salt while the activity
+records sit on the parent, so a run that resolves one identifier and stops will lose
+evidence without any sign that it did. Record both in `entity_resolution.compounds`
+with `is_salt` and `parent_of_record` set, and log a query against each.
+
 Stop and ask the user if the identity is ambiguous: several CIDs, a salt versus parent
 mismatch, or a gene symbol that maps to more than one protein. Record anything still
 unresolved in `entity_resolution.unresolved`.
+
+**Naming a primary target is a judgement, not a lookup.** ChEMBL's mechanism field
+is the usual basis for it, but that field is a curated summary and can omit the
+compound's main pharmacology entirely. If a target is called primary on the strength
+of one field, say so in Limitations.
 
 ### Step 2. Target-level (on-target) risk
 
@@ -145,8 +165,18 @@ is not protein, and STRING edges are not toxicity evidence.
 - **ChEMBL**: activities for the compound across all targets. Use `pChEMBL ≥ 6` as a
   starting filter and state the threshold. Note the assay type (binding or
   functional) and the organism.
-- **BindingDB**: Ki, Kd, IC50 or EC50 values for the compound. Report the value, units
-  and the BindingDB ID exactly as returned.
+- **BindingDB**: Ki, Kd, IC50 or EC50 values for the compound. Report the value, the
+  units and the identifier **exactly as returned, and say so when a field is not
+  returned at all** — BindingDB supplies `affinity_type` and `affinity` with no units
+  field, so write that the source did not state them rather than supplying the
+  conventional unit yourself. `monomerid` identifies the ligand, not the measurement,
+  so cite it together with the `pmid` to point at one row.
+- **Report the spread, not a value.** One compound against one target routinely
+  returns potencies an order of magnitude or more apart, across binding and
+  functional assays and several publications. Give the range with the assay type for
+  each end of it. Do not select, average or interpolate a representative number —
+  that is inventing data under hard rule 3. Which assay is relevant is the
+  toxicologist's call, so leave it to them as an open question.
 - Check the secondary-pharmacology panel targets listed under `panel_targets` in
   `references/liability_taxonomy.yaml`, and the liability each maps to. That list is
   empty by default and may stay that way: published safety panels overlap only
@@ -161,6 +191,18 @@ is not protein, and STRING edges are not toxicity evidence.
 - **openFDA drug labels**: find approved drugs with the same mechanism or target (from
   ChEMBL mechanisms). Pull Boxed Warning, Warnings and Precautions, and Nonclinical
   Toxicology sections. Cite the label `set_id` and section.
+  - **Pin one `set_id` per drug and cite it for every claim about that drug.** One
+    drug has many labels: a single generic-name search can match dozens, with
+    different effective dates, different sections present, and different section
+    numbering. Mixing them produces locators that point confidently at the wrong
+    text. Say in the query note which label you pinned and why.
+  - Read `nonclinical_toxicology` before concluding anything about genotoxicity,
+    carcinogenicity or reproductive toxicity. It routinely carries findings that
+    appear nowhere else on the label.
+  - A generic-name search can return brand labels. Resolving which product the
+    label describes is part of Step 1, not an afterthought.
+  - See `references/connectors.md` for the exact field names, which do not match the
+    label's own internal wording.
 - **openFDA FAERS**: optional, for class members. FAERS is spontaneous reporting, so
   describe it as a signal to investigate and never as an incidence or a causal finding.
   Log the exact search and count fields.
