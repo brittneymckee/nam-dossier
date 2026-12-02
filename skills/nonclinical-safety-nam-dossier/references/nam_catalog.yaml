@@ -576,7 +576,11 @@ entries:
           without exogenous metabolic activation.
         informs: >-
           Point-mutation potential. A clear positive usually ends development
-          of the molecule for most indications.
+          of the molecule for most indications. It also redirects the
+          carcinogenicity endpoint rather than feeding into it: see the
+          `carcinogenicity` entry, where a genotoxic positive generally removes
+          the need for a long-term bioassay instead of triggering one. Keep the
+          two entries consistent if either is edited.
         limits: >-
           Bacteria are not human cells: no mammalian DNA repair, chromatin or
           cell cycle. The assay does not detect clastogenicity or aneuploidy,
@@ -1106,60 +1110,185 @@ entries:
     soc: null
     owner_reviewed: false
     decision_question: >-
-      Is there a carcinogenic hazard, and if a rodent tumour finding exists, is
-      its mechanism relevant to humans?
+      Three questions, and they must not be merged: is a carcinogenicity
+      assessment required for this programme at all; if so is there a hazard;
+      and if a rodent tumour finding exists, does its mechanism operate in
+      humans?
     parameters_todo: >-
-      TODO (owner). Note that for this endpoint the useful parameters are
-      mostly about the weight-of-evidence argument rather than a single assay.
+      Mostly not assay parameters. What this entry needs is the intended
+      duration of clinical use, the indication and the patient population,
+      because those decide question one — and for the human-relevance argument,
+      the specific mechanistic hypothesis and the endpoints that would test it.
+      Study durations and designs are guideline-defined and belong in
+      guidelines.md, not here. TODO (owner).
+    coverage_note: >-
+      **The three questions have completely different answers, and merging them
+      is how a dossier ends up overstating what NAMs can do here.**
+
+      (1) Whether an assessment is needed is a documentary judgement about
+      duration of use, indication and population. No assay. Often dispositive,
+      and by far the cheapest step — which is why it goes first.
+
+      (2) Whether a carcinogenic hazard exists is **not addressable in vitro for
+      pharmaceuticals.** The genotoxicity battery splits the route rather than
+      answering it.
+
+      (3) Whether a rodent tumour finding is relevant to humans **is genuinely
+      addressable by mechanistic in vitro work**, and this is where NAMs earn
+      their place in this endpoint. It is relevance assessment, not hazard
+      identification.
+
+      A plan item here states which of the three it addresses. One that answers
+      (3) and is read as answering (2) is the specific failure to avoid.
     methods:
-      - method: Genotoxicity battery result as the primary input
+      - method: >-
+          Determination of whether a carcinogenicity assessment is required for
+          this programme
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate step, added during review. Absent from the first skeleton,
+          which went straight to hazard and missed the upstream question.
+        measures: >-
+          Nothing. It is a documentary assessment against the applicable
+          guidance of the intended duration of clinical use, the indication and
+          the patient population.
+        informs: >-
+          Whether anything else in this entry applies. For short-duration use,
+          and for some indications and populations, a carcinogenicity
+          assessment is not expected at all — so this step can close the
+          endpoint, and it is the only step here that can. Doing it first
+          avoids proposing work that is not required.
+        limits: >-
+          A conclusion about what is required, not about the molecule. It
+          establishes nothing about carcinogenic potential: "not required" is
+          emphatically not "not carcinogenic", and a memo must not let the two
+          read alike. The criteria are regulatory and regional and may differ
+          between markets, so the answer is a reading of guidance rather than a
+          scientific finding, and it is only as current as the document
+          consulted.
+      - method: Genotoxicity battery result, used to split the route
         tier: cell_based
         review_status: candidate_unreviewed
-        provenance: candidate method family, proposed here rather than in the draft file
+        provenance: >-
+          candidate method family, carried over from the first skeleton and
+          corrected during review; the asymmetry below was missing.
         measures: >-
-          Nothing new. It uses the genotoxicity entry's results to separate a
+          Nothing new. It reads the genotoxicity entry's results to separate a
           genotoxic from a non-genotoxic hypothesis.
         informs: >-
-          Which mechanistic route to investigate, since the two have entirely
-          different implications.
+          Which route the programme is on, and the two are not symmetric. **A
+          clear genotoxic positive generally removes the need for a long-term
+          bioassay rather than triggering one**: the compound is treated as a
+          presumptive carcinogen and the decision moves to whether it can be
+          developed at all, and for which indication. A clean battery leaves
+          the non-genotoxic question wide open and is the case where the
+          bioassay or a weight-of-evidence argument is actually needed.
         limits: >-
-          A clean genotoxicity battery does not exclude carcinogenicity:
-          non-genotoxic mechanisms — hormonal perturbation, sustained
-          proliferation, immunosuppression — are not detected by it at all.
-      - method: Mechanistic assays for the specific hypothesised pathway
+          A clean genotoxicity battery does not exclude carcinogenicity.
+          Non-genotoxic mechanisms — hormonal perturbation, sustained
+          proliferation, immunosuppression, chronic tissue injury — are not
+          detected by it at all, and are the mechanisms behind much of the
+          rodent tumour data that reaches labels. Treating a clean battery as
+          reassurance about cancer is a hard rule 2 failure with real
+          consequences.
+      - method: >-
+          Mechanistic assays for the specific hypothesised non-genotoxic
+          pathway
         tier: cell_based
         review_status: candidate_unreviewed
-        provenance: candidate method family, proposed here rather than in the draft file
+        provenance: >-
+          candidate method family, carried over from the first skeleton and
+          expanded during review
         measures: >-
-          Depends entirely on the hypothesis. For a thyroid tumour finding, for
-          instance, the relevant work concerns thyroid hormone homeostasis
-          rather than any generic cancer endpoint.
+          Whatever the hypothesis requires, which means this is a method family
+          and not a method. The canonical case is a rodent thyroid tumour
+          finding, where the relevant work concerns thyroid hormone
+          homeostasis and its perturbation — including hepatic enzyme
+          induction that accelerates hormone clearance, and the resulting
+          sustained thyroid stimulation — rather than any generic cancer
+          endpoint. Rodents are considerably more sensitive to that mechanism
+          than humans, which is why the argument is worth making.
         informs: >-
           Whether a rodent finding arises by a mechanism that operates in
-          humans, which is usually the actual question.
+          humans at relevant exposure. This is usually the actual question a
+          toxicologist faces, and the one place in this endpoint where in vitro
+          work carries real weight. A well-supported rodent-specific mechanism
+          can change how a finding is labelled and discussed.
         limits: >-
           Only tests the hypothesis you had. Evidence that a rodent-specific
-          mechanism operates is not by itself evidence that no human-relevant
-          mechanism also does.
+          mechanism operates is **not** evidence that no human-relevant
+          mechanism also does, and the two are not mutually exclusive. The
+          argument is a weight-of-evidence case assembled by a person, not a
+          result an assay returns, and its acceptance is a regulatory judgement
+          this skill does not make. Nothing here identifies a hazard; it only
+          contextualises one already found in vivo.
+      - method: In vitro cell transformation assay
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, added during review for completeness, with
+          the caveat below. A reviewer may reasonably delete it.
+        measures: >-
+          Morphological transformation of cultured cells into colonies with
+          altered growth behaviour, as a surrogate for a step in
+          carcinogenesis.
+        informs: >-
+          Potentially, non-genotoxic carcinogenic potential — the gap the
+          genotoxicity battery leaves.
+        limits: >-
+          **Its established use is in chemicals assessment rather than
+          pharmaceutical development, and it is not part of any standard
+          pharmaceutical package.** Morphological transformation is a surrogate
+          for a process, not the process. Scoring is subjective and
+          reproducibility across laboratories has been a persistent criticism.
+          Included here so a reviewer decides deliberately rather than by
+          omission; this repo asserts nothing about its standing.
     animal_study_triggers:
       - trigger: >-
-          **Carcinogenicity assessment is not a NAM-first endpoint today.**
-          Where a carcinogenicity assessment is required, the expectation
-          involves long-term in vivo study or a weight-of-evidence argument
-          built largely on in vivo data. The methods above inform
-          human-relevance questions; they do not constitute an assessment. Any
-          plan item here that implies otherwise is wrong.
+          **Carcinogenicity hazard identification is not a NAM-first endpoint
+          today, and this entry does not pretend otherwise.** Where an
+          assessment is required and the compound is not a presumptive
+          genotoxic carcinogen, the expectation is a long-term rodent bioassay,
+          a shorter study in a transgenic model, or a weight-of-evidence
+          argument — and that argument is built largely on in vivo data,
+          principally chronic repeated-dose histopathology, together with
+          pharmacology and mechanistic reasoning. **The weight-of-evidence
+          route means fewer and shorter animal studies, not none**, and it is
+          the thing in this endpoint most likely to be misread as NAMs having
+          replaced the bioassay. No method above constitutes an assessment.
         study: >-
-          TODO (owner): long-term study design, and whether the programme
-          qualifies for a weight-of-evidence route, are specialist decisions.
+          TODO (owner): which of the long-term study, the transgenic-model
+          study or the weight-of-evidence route applies, and the study design,
+          are specialist decisions that depend on the programme.
         guideline_refs:
           - guideline_id: null
             document_needed: >-
               The ICH guidance on the need for carcinogenicity studies of
-              pharmaceuticals, plus the guidance on testing for carcinogenicity
-              and any addendum describing a weight-of-evidence approach.
+              pharmaceuticals, which governs question one above — whether an
+              assessment is required at all, by duration of use, indication
+              and population.
             designation: null
             verification: needs_human_verification
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on testing for carcinogenicity of
+              pharmaceuticals, together with its addendum describing the
+              weight-of-evidence approach to deciding whether a long-term rat
+              study adds value. The addendum is the live document for this
+              decision and is easy to miss by citing only the parent guideline.
+            designation: null
+            verification: needs_human_verification
+      - trigger: >-
+          A rodent tumour finding already exists and the question is human
+          relevance. The mechanistic work above supports the argument but does
+          not settle it; the chronic in vivo data it is argued against is
+          already in hand by definition.
+        study: >-
+          Not necessarily a new study. TODO (owner): whether additional
+          mechanistic in vivo work strengthens the case is a judgement about
+          the specific hypothesis.
+        guideline_refs: []
 
   # =========================================================================
   - liability_code: reproductive_developmental

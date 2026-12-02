@@ -92,10 +92,21 @@ structure:
   only, and central respiratory depression has nothing but an off-target flag. Check
   that the contraction assays are the right families, and that the candour about
   central drive is pitched right.
-- **`carcinogenicity` and `reproductive_developmental`.** Both entries state that
-  these are not NAM-first endpoints today, and that the methods listed inform
-  human-relevance questions rather than constituting an assessment. If that is too
-  strong or not strong enough, it matters more than any method name.
+- **`carcinogenicity` — reworked once already, and still unreviewed.** The strong
+  claim survived review: hazard identification here is not a NAM-first endpoint. But
+  the first draft merged three questions with different answers, and its
+  `coverage_note` now keeps them apart — whether an assessment is *required* (a
+  documentary judgement, often dispositive, and the only step that can close the
+  endpoint); whether a hazard *exists* (not addressable in vitro); and whether a
+  rodent tumour finding is *human-relevant* (genuinely addressable, and where NAMs
+  earn their place). Check the asymmetry written into the genotoxicity input — a
+  genotoxic positive generally *removes* the need for a bioassay rather than
+  triggering one — and decide whether the in vitro cell transformation assay belongs
+  at all, given its use is in chemicals rather than pharmaceuticals.
+- **`reproductive_developmental`.** Still says this is not a NAM-first endpoint and
+  that the methods listed screen and prioritise rather than replace anything. Not yet
+  reviewed, and not yet given the three-question treatment that carcinogenicity got;
+  it may need it.
 - **`target_organ_toxicity`.** Every method is acute and the liability is chronic.
   The entry says so. Whether short-exposure assays earn their place at all is a real
   question.
