@@ -70,7 +70,7 @@ left as structured TODOs:
 
 | File | What's needed |
 |---|---|
-| `references/nam_catalog.yaml` | **Review, not authoring.** A skeleton exists: 16 entries covering all 12 endpoint codes, 50 candidate methods, with `limits` and `animal_study_triggers` written out. Every method is `candidate_unreviewed`, which the skill treats as no method, so nothing reaches a memo until you set `review_status: owner_reviewed`. `nam_catalog.md` explains how to review one. |
+| `references/nam_catalog.yaml` | **Review, not authoring.** A skeleton exists: 16 entries covering all 12 endpoint codes, 52 candidate methods, with `limits` and `animal_study_triggers` written out. Every method is `candidate_unreviewed`, which the skill treats as no method, so nothing reaches a memo until you set `review_status: owner_reviewed`. `nam_catalog.md` explains how to review one. |
 | `references/guidelines.md` | Guideline entries, looked up rather than recalled. Everything stays `needs_human_verification` permanently. |
 | `references/connectors.md` | Per-source "cannot support" and gotcha notes, from your own use of each connector. |
 | `references/liability_taxonomy.yaml` | Confirm every ICH designation against ich.org; decide the open scope questions it lists. |

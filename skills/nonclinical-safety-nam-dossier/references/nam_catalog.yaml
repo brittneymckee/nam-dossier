@@ -744,18 +744,63 @@ entries:
     soc: null
     owner_reviewed: false
     decision_question: >-
-      Does repeated exposure injure this organ, at what concentration relative
-      to expected clinical exposure, and by what mechanism?
+      Three questions, in order, and only the first two are approachable here.
+      Which organ is at risk at all? Is the compound reaching it, at what free
+      concentration relative to expected clinical exposure? And does repeated
+      exposure injure it, by what mechanism, with what no-observed-adverse-
+      effect level?
     parameters_todo: >-
       Exposure duration is the field that matters most and is hardest to get
       right: the liability arises from repeated dosing and most in vitro
-      systems are acute. Also concentrations, and the injury markers that
+      systems are acute. Also the free-concentration comparator the margin is
+      built against, the concentrations tested, and the injury markers that
       count as a positive. TODO (owner).
     applies_when: >-
       Use this entry when no organ-specific block below fits. A plan item for
       `target_organ_toxicity` must still carry the `soc` from the dossier,
       because the taxonomy sets `soc_hint: required` for this endpoint.
+    coverage_note: >-
+      This endpoint differs from every other one in the catalog in a way that
+      changes how it must be planned: the question is not given. For cardiac
+      electrophysiology or genotoxicity the assay is known before the compound
+      is. Here the organ has to be derived first, and an assay run in the wrong
+      tissue answers nothing however well it is performed. The three questions
+      in `decision_question` have very different coverage. Which organ is at
+      risk is derivable from evidence the workflow has already gathered, at no
+      extra cost. Whether the organ is reached is measurable, and is often
+      dispositive, because a compound that does not accumulate where the injury
+      is reported needs a different mechanism or a different organ. Whether
+      repeated exposure injures it is not reachable by any method here, and no
+      method here yields a no-observed-adverse-effect level. A plan item for
+      this endpoint must say which of the three it is answering, or a reader
+      will take an exposure answer for a hazard answer.
     methods:
+      - method: Organ selection from target expression, off-target profile and
+          class signals
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: >-
+          proposed here rather than in the draft file; reads output the
+          workflow already produces at Steps 2 and 3
+        measures: >-
+          Nothing new. An interpretation of records already retrieved: tissue
+          expression of the primary target, the organs implicated by the
+          off-target hits, and the organs named in class labels and
+          pharmacovigilance signals.
+        informs: >-
+          Which organ block to plan against, and therefore which tissue every
+          downstream assay should use. A convergent answer across the three
+          sources raises confidence in the organ; a divergent one is itself the
+          finding, and should be reported rather than resolved by picking the
+          most plausible organ.
+        limits: >-
+          This is a hypothesis about where to look, and not evidence that the
+          organ is injured. It inherits every limit of the sources it reads:
+          transcript expression is not protein, an off-target binding hit is
+          not a functional effect, and a pharmacovigilance signal is not
+          incidence. Its failure mode is silent — it cannot tell you about an
+          organ that none of the three sources implicated, so an organ absent
+          from this step is `not_assessed` and never `evidence_against_risk`.
       - method: Structural alert and reactive-metabolite review
         tier: in_silico
         review_status: candidate_unreviewed
@@ -768,6 +813,36 @@ entries:
         limits: >-
           Alerts are associations with chemical classes, not predictions about
           this molecule, and absence of an alert is not reassurance.
+      - method: Free-concentration determination and tissue accumulation
+          assessment
+        tier: biochemical
+        review_status: candidate_unreviewed
+        provenance: >-
+          proposed here rather than in the draft file; added because every
+          other method in this entry reports a concentration and none
+          establishes what to compare it against
+        measures: >-
+          Plasma protein binding and the resulting free fraction, and where an
+          accumulation mechanism is suspected, partitioning into the tissue or
+          into a subcellular compartment such as the lysosome.
+        informs: >-
+          The denominator of every margin this entry reports. A cytotoxic
+          concentration is uninterpretable without it, and the same nominal
+          value can be reassuring or alarming depending on the free fraction.
+          Where accumulation is the suspected mechanism, this also informs
+          whether the organ is reached at all, which can close the question
+          before any injury assay is run.
+        limits: >-
+          Exposure is not toxicity. A compound that reaches an organ at high
+          concentration is not thereby shown to injure it, and this method
+          supports no claim about injury. Nor is the converse safe: low
+          measured accumulation does not establish that the organ is spared,
+          because a sensitive mechanism can operate at a low concentration and
+          because in vitro partitioning is a poor guide to tissue
+          concentrations over months of dosing. Binding in a test system is not
+          binding in patients, and protein binding is the kind of measurement
+          whose free fraction is both hard to measure accurately at the low end
+          and highly consequential there.
       - method: Organ-relevant cell viability and mechanistic panel
         tier: cell_based
         review_status: candidate_unreviewed
@@ -777,17 +852,26 @@ entries:
           function, oxidative stress or transporter inhibition, in cells of the
           organ in question.
         informs: >-
-          Whether direct cellular injury occurs at relevant concentrations, and
-          through which of the tested mechanisms.
+          A concentration at which direct cellular injury occurs, for
+          comparison against the free clinical concentration. Read as a margin
+          rather than as a hazard call, which is what this assay can actually
+          support: a cytotoxic concentration orders of magnitude above free
+          exposure argues that direct intrinsic cytotoxicity is not the
+          mechanism of a reported finding, and a cytotoxic concentration near
+          free exposure is a flag whatever the exposure duration. It also
+          separates which of the tested mechanisms is engaged.
         limits: >-
-          **An acute assay is a poor model of a chronic liability.** Most
+          **An acute assay is a poor model of a chronic liability**, so it is
+          read for margin and mechanism and not for hazard identification. Most
           organ toxicity that reaches a label arises from weeks to years of
           dosing, and a 24-to-72-hour exposure can miss it entirely:
           accumulation, adaptation, repeated-injury-and-repair cycles and
           phospholipidosis are all invisible on that timescale. A negative
           result is `no_evidence_found` for acute direct injury in one cell
-          type, which is much narrower than the liability. Monocultures also
-          exclude immune-mediated and vascular mechanisms.
+          type at the concentrations tested, which is much narrower than the
+          liability. Monocultures also exclude immune-mediated and vascular
+          mechanisms, and a wide margin here is not reassurance about a
+          mechanism the panel does not contain.
       - method: Organ microphysiological system or 3D model
         tier: complex_in_vitro
         review_status: candidate_unreviewed
@@ -811,7 +895,10 @@ entries:
           effect level. **No method above produces either.** Where this
           liability matters, assume a repeated-dose in vivo study is expected,
           and treat the NAMs as mechanism and prioritisation tools that
-          sharpen it rather than replace it.
+          sharpen it rather than replace it. This trigger is deliberately
+          unconditional, unlike those in other entries: writing it as
+          conditional would imply a result that could switch it off, and no
+          method here produces one.
         study: >-
           A repeated-dose toxicity study of appropriate duration in a
           justified species. TODO (owner): duration and species are programme
@@ -831,19 +918,36 @@ entries:
     soc: null
     owner_reviewed: false
     decision_question: >-
-      Does the compound cause hepatocellular or cholestatic injury on repeated
-      exposure, and is a reactive metabolite, mitochondrial effect or bile-acid
-      transport effect implicated?
+      Three questions with different answers. Does the compound inhibit
+      bile-acid transport, in a way consistent with cholestatic injury? Does it
+      injure hepatocytes directly on repeated exposure, and is a reactive
+      metabolite or a mitochondrial effect implicated? And is it liable to
+      cause the rare, host-dependent, immune-mediated form of liver injury?
     parameters_todo: >-
       Exposure duration and whether dosing is repeated, concentrations relative
-      to expected hepatic exposure, and the marker set. TODO (owner).
+      to the free systemic concentration and to expected hepatic exposure, and
+      the marker set. TODO (owner).
+    coverage_note: >-
+      The three questions above are unevenly covered and must not be reported
+      as one status. Bile-acid transport inhibition is the best-covered
+      mechanism in this entry and has a reasonably direct in vitro readout.
+      Direct intrinsic hepatocellular injury is partly covered, for the
+      mechanisms the panel contains and at the exposure duration used.
+      Idiosyncratic liver injury is **not covered at all** — it is the
+      immune-mediated, rare, host-dependent form that accounts for much of the
+      clinical burden and for most withdrawals, and nothing in this entry
+      addresses it. A clean result across every method here is compatible with
+      a compound that goes on to cause idiosyncratic injury, so a plan item
+      must name which of the three it is answering and a memo must leave the
+      third `not_assessed`.
     methods:
       - method: Reactive-metabolite and structural-alert review
         tier: in_silico
         review_status: candidate_unreviewed
         provenance: candidate method family, carried over from the draft review file
         measures: Nothing. Structural assessment.
-        informs: Whether bioactivation is plausible and metabolic competence is
+        informs: >-
+          Whether bioactivation is plausible and metabolic competence is
           essential in the downstream assays.
         limits: Association, not prediction. No alert is not reassurance.
       - method: Hepatocyte viability with mitochondrial and bile-acid-transport
@@ -856,16 +960,20 @@ entries:
           potential, and inhibition of bile-acid efflux transport.
         informs: >-
           Which of the common mechanisms of drug-induced liver injury are
-          engaged, and at what concentration relative to hepatic exposure.
+          engaged, and at what concentration relative to free systemic and
+          expected hepatic exposure. The transport readout is the one most
+          directly tied to a clinical pattern, cholestasis.
         limits: >-
-          Covers the mechanisms it measures and no others. **It cannot address
-          idiosyncratic liver injury at all** — the immune-mediated, rare,
-          host-dependent form that accounts for much of the clinical burden and
-          for most withdrawals. A clean result is `no_evidence_found` for
+          Covers the mechanisms it measures and no others, at the exposure
+          duration used. It cannot address idiosyncratic liver injury at all
+          (see `coverage_note`). A clean result is `no_evidence_found` for
           direct intrinsic toxicity by the tested mechanisms. Cultured
           hepatocytes also lose metabolic competence over time, so a long
-          exposure in a poorly maintained system under-reports metabolite-driven
-          injury.
+          exposure in a poorly maintained system under-reports
+          metabolite-driven injury — meaning a longer exposure is not
+          automatically a better experiment here. Transporter inhibition in
+          isolation is a mechanism and not an outcome; whether it produces
+          cholestasis depends on the margin and on the patient.
       - method: Three-dimensional hepatic spheroid or liver microphysiological
           system
         tier: complex_in_vitro
@@ -882,7 +990,14 @@ entries:
         limits: >-
           Weeks at best against months or years of clinical dosing. Immune
           involvement is absent unless specifically engineered, so the
-          idiosyncratic question stays out of reach. Standing is unsettled.
+          idiosyncratic question stays out of reach. Standing is unsettled and
+          is not asserted here. Liver is the one organ in this entry set where
+          sets of reference compounds with known clinical outcomes are
+          conventionally used to characterise an assay, which makes it the one
+          place a reviewer can ask how a specific platform performed rather
+          than reasoning from first principles — but that is a question for the
+          owner to answer from a record, not a claim this file makes, and no
+          performance figure appears anywhere in this catalog.
     animal_study_triggers:
       - trigger: >-
           A repeated-dose study with liver histopathology and clinical
@@ -903,18 +1018,33 @@ entries:
     soc: null
     owner_reviewed: false
     decision_question: >-
-      Does repeated systemic exposure cause pulmonary injury — interstitial,
-      alveolar or inflammatory — as distinct from any acute effect on
-      respiratory function?
+      Does repeated systemic exposure cause pulmonary injury — phospholipid
+      accumulation, epithelial injury, interstitial fibrosis or
+      inflammation — as distinct from any acute effect on respiratory
+      function?
     parameters_todo: >-
       Exposure duration and route, concentrations relative to expected lung
-      tissue exposure, and injury and fibrosis markers. TODO (owner).
+      tissue exposure rather than to plasma, and injury and fibrosis markers.
+      TODO (owner).
     scope_note: >-
       This block exists because the three-axis taxonomy separates chronic lung
       injury from acute respiratory function. Do not merge it with
       `safety_pharm_respiratory`: different endpoint, different timescale,
       different methods. Keeping these apart is the main thing the taxonomy
       split bought.
+    coverage_note: >-
+      Coverage falls away sharply across the mechanisms in the decision
+      question, and a single status would mislead. Phospholipid accumulation by
+      a cationic amphiphilic compound is the best-covered mechanism here: it
+      has a direct cellular readout, and it is the mechanism most often behind
+      a drug that concentrates in lung tissue. Acute epithelial and macrophage
+      injury is partly covered. Interstitial fibrotic remodelling is barely
+      covered, because it needs fibroblast and immune participation sustained
+      over a timescale no model here reaches. Immune-mediated pneumonitis is
+      **not covered at all**. Note also that plasma concentration is the wrong
+      comparator for this organ when accumulation is the mechanism, since the
+      whole point of the mechanism is that lung tissue concentration greatly
+      exceeds it.
     methods:
       - method: Mechanism review for pulmonary accumulation and injury
         tier: in_silico
@@ -922,25 +1052,36 @@ entries:
         provenance: candidate method family, proposed here rather than in the draft file
         measures: Nothing. An interpretation step.
         informs: >-
-          Whether physicochemical properties suggest lung accumulation, which
-          is a common precondition for this liability, and which injury
-          mechanism to look for.
-        limits: Hypothesis only.
+          Whether physicochemical properties — in particular the cationic
+          amphiphilic character that drives lysosomal trapping and
+          phospholipidosis — suggest lung accumulation, which is a common
+          precondition for this liability, and which injury mechanism to look
+          for.
+        limits: >-
+          Hypothesis only. A compound can injure the lung without accumulating
+          in it, so a negative read here does not remove the endpoint.
       - method: Alveolar epithelial and macrophage injury assays
         tier: cell_based
         review_status: candidate_unreviewed
         provenance: candidate method family, proposed here rather than in the draft file
         measures: >-
-          Viability, inflammatory mediator release and lipid accumulation in
-          alveolar epithelial cells and macrophages.
+          Viability, inflammatory mediator release, and intracellular
+          phospholipid accumulation in alveolar epithelial cells and
+          macrophages.
         informs: >-
           Whether the compound injures the cell types implicated in
           interstitial and alveolar findings, and whether phospholipid
-          accumulation occurs.
+          accumulation occurs. The accumulation readout is the most
+          interpretable result in this entry, because it reports the mechanism
+          rather than a downstream consequence of it.
         limits: >-
           Acute monoculture against a liability that takes months to appear
           clinically. No fibrotic remodelling, which requires fibroblast and
           immune participation over time, and no immune-mediated pneumonitis.
+          Phospholipid accumulation is also a mechanism and not an injury:
+          it occurs with compounds that never produce a clinical lung finding,
+          so a positive is a flag to pursue and not a finding to report as
+          toxicity.
       - method: Air-liquid-interface alveolar model or lung-on-chip with
           extended dosing
         tier: complex_in_vitro
@@ -954,13 +1095,18 @@ entries:
           multi-cell-type preparation.
         limits: >-
           Does not reproduce established fibrosis, and has no circulating
-          immune compartment. Timescale still far short of clinical.
+          immune compartment. Timescale still far short of clinical. Note the
+          route mismatch: these models are built for inhaled exposure at an
+          air-liquid interface, and the liability here is systemic dosing, so
+          the owner must decide how the compound is applied and record that
+          the applied concentration represents a tissue concentration and not
+          an inhaled dose.
     animal_study_triggers:
       - trigger: >-
           Interstitial and fibrotic pulmonary findings are histopathological
           diagnoses from repeated-dose studies. No method above delivers one.
-        study: Repeated-dose toxicity study with lung histopathology.
-          TODO (owner).
+        study: >-
+          Repeated-dose toxicity study with lung histopathology. TODO (owner).
         guideline_refs:
           - guideline_id: null
             document_needed: >-
@@ -975,20 +1121,40 @@ entries:
     soc: null
     owner_reviewed: false
     decision_question: >-
-      Does the compound accumulate in or injure ocular tissue — cornea, lens,
-      retina or optic nerve — on repeated exposure?
+      Does a systemically dosed compound accumulate in or injure ocular
+      tissue — cornea, lens, retina or optic nerve — on repeated exposure?
     parameters_todo: >-
       Exposure duration, concentrations relative to expected ocular tissue
-      exposure, and the tissue-specific endpoints. TODO (owner).
+      exposure, the route by which the compound is applied in the model, and
+      the tissue-specific endpoints. TODO (owner).
+    scope_note: >-
+      This block is for ocular findings from systemic dosing. Ocular
+      irritation from direct contact — a topical ophthalmic formulation, or
+      accidental exposure — is a different question with a different and
+      better-developed non-animal route, and it is the question most
+      off-the-shelf ocular models were built for. Where a method below was
+      designed for contact exposure, its entry says so. Light-dependent ocular
+      findings belong to `photosafety`.
+    coverage_note: >-
+      Coverage differs by tissue, and the clinically important findings are the
+      least covered. Retinal pigment epithelial accumulation and injury is the
+      best-covered question, at cell level. Corneal deposition from systemic
+      exposure is poorly covered, because the available corneal models were
+      built to answer a contact-irritation question and deposition over months
+      is not what they measure. Lens opacity is not covered. Optic neuropathy
+      is **not covered at all** — it is an axonal and neuronal process, and no
+      method here contains an optic nerve. A plan item must name the tissue,
+      because the endpoint reads as one liability and behaves as four.
     methods:
-      - method: Review for ocular distribution and known phototoxic or
-          amphiphilic accumulation mechanisms
+      - method: Review for ocular distribution and amphiphilic accumulation
+          mechanisms
         tier: in_silico
         review_status: candidate_unreviewed
         provenance: candidate method family, carried over from the draft review file
         measures: Nothing.
-        informs: Whether ocular accumulation is plausible and which tissue to
-          prioritise.
+        informs: >-
+          Whether ocular accumulation is plausible, by what route the compound
+          would reach the tissue, and which tissue to prioritise.
         limits: >-
           Hypothesis only. Where the mechanism is light-dependent, the relevant
           endpoint is `photosafety` and not this one.
@@ -1001,7 +1167,10 @@ entries:
           epithelial cells, with intracellular accumulation where relevant.
         informs: >-
           Whether direct injury or accumulation occurs in the implicated
-          tissue.
+          tissue. The retinal pigment epithelial accumulation readout is the
+          most defensible result in this entry, because that cell type is both
+          where amphiphilic compounds concentrate and where the clinical
+          finding is reported.
         limits: >-
           No tissue architecture and no clearance. Optic neuropathy in
           particular is a neuronal and axonal process that these cells do not
@@ -1009,23 +1178,36 @@ entries:
       - method: Reconstructed cornea or retinal organoid
         tier: complex_in_vitro
         review_status: candidate_unreviewed
-        provenance: candidate method family, carried over from the draft review file
+        provenance: >-
+          candidate method family, carried over from the draft review file;
+          the reconstructed cornea half is flagged as the candidate in this
+          entry most likely to be rejected
         measures: >-
           Barrier and viability endpoints in a stratified corneal model, or
           layered structure and function in a retinal organoid.
         informs: >-
-          Whether cell-level findings hold in an organised tissue.
+          For the retinal organoid, whether cell-level findings hold in an
+          organised tissue. For the reconstructed cornea, only what happens
+          when the compound contacts the corneal surface.
         limits: >-
-          Retinal organoids are immature and variable; neither model has
-          vasculature or an optic nerve. Deposits that take years to form
+          **The reconstructed cornea answers a contact question, and this entry
+          is about systemic dosing.** These models were developed to replace
+          an in vivo eye irritation test, so applying a compound to the surface
+          and reading barrier loss does not model a systemically dosed drug
+          depositing in the cornea over months. It belongs here only where the
+          compound is argued to reach the cornea by contact, for example in
+          tear film, and the owner should record that argument or reject the
+          method. Retinal organoids are immature and variable; neither model
+          has vasculature or an optic nerve. Deposits that take years to form
           clinically are out of reach.
     animal_study_triggers:
       - trigger: >-
           Ophthalmic examination and ocular histopathology in a repeated-dose
           study remain the reference. Optic nerve findings are not accessible
           by any method above.
-        study: Repeated-dose toxicity study with ophthalmic assessment.
-          TODO (owner).
+        study: >-
+          Repeated-dose toxicity study with ophthalmic assessment. TODO
+          (owner).
         guideline_refs:
           - guideline_id: null
             document_needed: >-
@@ -1040,14 +1222,35 @@ entries:
     soc: null
     owner_reviewed: false
     decision_question: >-
-      Does the compound cause light-independent skin findings — irritation,
-      sensitisation or pigmentary change — on repeated exposure?
+      Two questions that share a label section and almost nothing else. On
+      direct dermal contact, does the compound irritate or sensitise skin? And
+      on repeated systemic exposure, does it cause cutaneous findings —
+      pigmentary or depositional change, rash, or a severe cutaneous adverse
+      reaction?
     parameters_todo: >-
-      Exposure duration and concentrations; for sensitisation, which key events
-      are covered and how they are combined into a conclusion. TODO (owner).
+      Which of the two questions is at issue, and therefore the route of
+      application. For sensitisation, which key events are covered and how they
+      are combined into a conclusion. Exposure duration and concentrations.
+      TODO (owner).
     scope_note: >-
       Light-dependent findings belong to `photosafety`, not here. This block is
-      for the light-independent half of a label section that often covers both.
+      for the light-independent half of a label section that often covers
+      both.
+    coverage_note: >-
+      Route of exposure splits this entry, and conflating the halves is the
+      most likely way to misuse it. The dermal contact question has the
+      best-developed non-animal route of any endpoint in this catalog: the
+      sensitisation key-event assays and the defined approaches that combine
+      them. It is the right question for a topical product, and for
+      occupational or manufacturing exposure. The systemic question is
+      **essentially uncovered**. Cutaneous findings from a systemically dosed
+      small molecule are pigmentary or depositional change over months, rash,
+      and the rare severe reactions, which are immune-mediated and
+      host-dependent; no method here addresses any of them. So the well-covered
+      half of this entry is usually not the half a systemically dosed compound
+      needs, and a plan item that cites the sensitisation route for a systemic
+      liability has answered a different question. A plan item must name the
+      route.
     methods:
       - method: Structural alert review for sensitisation and protein
           reactivity
@@ -1058,7 +1261,9 @@ entries:
         informs: >-
           Whether a protein-reactivity mechanism is plausible, which determines
           whether the sensitisation assays are worth running.
-        limits: Association only.
+        limits: >-
+          Association only. Relevant to the contact question; says nothing
+          about systemic cutaneous findings.
       - method: Key-event assays for skin sensitisation
         tier: biochemical
         review_status: candidate_unreviewed
@@ -1067,21 +1272,25 @@ entries:
           Individual mechanistic steps: peptide reactivity, keratinocyte stress
           response, dendritic cell activation.
         informs: >-
-          Sensitisation hazard, by combining several assays rather than relying
-          on one. This endpoint has an unusually well-developed non-animal
-          route.
+          Sensitisation hazard on dermal contact, by combining several assays
+          rather than relying on one. This endpoint has an unusually
+          well-developed non-animal route.
         limits: >-
           Each assay covers one key event, and no single one is a conclusion:
           the combination and the way it is combined carry the inference, and
           that defined approach is itself the thing needing review. Hazard, not
           potency, unless the approach is designed for potency. Says nothing
-          about irritation or pigmentary change.
+          about irritation or pigmentary change, and nothing about any
+          cutaneous finding arising from systemic exposure — including the
+          severe immune-mediated reactions, which are a different mechanism
+          from contact sensitisation and are not predicted by these assays.
       - method: Reconstructed human epidermis irritation model
         tier: complex_in_vitro
         review_status: candidate_unreviewed
         provenance: candidate method family, proposed here rather than in the draft file
-        measures: Viability and inflammatory mediators in a stratified
-          epidermal model after exposure.
+        measures: >-
+          Viability and inflammatory mediators in a stratified epidermal model
+          after exposure.
         informs: Irritation potential on direct contact.
         limits: >-
           Topical contact is not systemic dosing. Pigmentary changes from
@@ -1091,12 +1300,26 @@ entries:
     animal_study_triggers:
       - trigger: >-
           Pigmentary and deposition findings from chronic systemic exposure are
-          not addressable in vitro. Sensitisation has a more developed
-          non-animal route than most endpoints, which is a reason to check the
-          current position rather than assume either answer.
+          not addressable in vitro, and neither are the severe immune-mediated
+          cutaneous reactions.
         study: >-
           TODO (owner): depends which finding is at issue, and the answer
           differs between sensitisation and deposition.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on nonclinical safety studies for the conduct of
+              human clinical trials.
+            designation: null
+            verification: needs_human_verification
+      - trigger: >-
+          For the dermal contact question, sensitisation has a more developed
+          non-animal route than most endpoints, which is a reason to check the
+          current position rather than assume either answer.
+        study: >-
+          TODO (owner): whether an in vivo sensitisation study is expected at
+          all depends on the current standing of the defined approach, which
+          this file does not assert.
         guideline_refs:
           - guideline_id: null
             document_needed: >-

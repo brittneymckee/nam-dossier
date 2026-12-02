@@ -11,9 +11,10 @@ how to review it, and why it is shaped the way it is. Keep the two in step.
 
 `nam_catalog.yaml` has an entry for all 12 endpoint codes in
 `liability_taxonomy.yaml`, plus organ-specific blocks for `target_organ_toxicity`:
-16 entries and 50 candidate methods. Three entries — `safety_pharm_respiratory`,
-`carcinogenicity` and `reproductive_developmental` — have been through a first review
-pass and carry a `coverage_note`; the rest are as first written.
+16 entries and 52 candidate methods. Eight entries — `safety_pharm_respiratory`,
+`carcinogenicity`, `reproductive_developmental` and all five
+`target_organ_toxicity` blocks — have been through a first review pass and carry a
+`coverage_note`; the rest are as first written.
 
 **None of it is reviewed, and the skill treats it that way.** Every method carries
 `review_status: candidate_unreviewed`, and an unreviewed method counts as no method:
@@ -115,15 +116,43 @@ structure:
   screening distinction is drawn correctly, since it is the whole regulatory question
   for this endpoint, and that the deferral lever (timing tied to the enrolled
   population) is described accurately.
-- **`target_organ_toxicity`.** Every method is acute and the liability is chronic.
-  The entry says so. Whether short-exposure assays earn their place at all is a real
-  question.
+- **`target_organ_toxicity` — all five blocks reworked once, and still unreviewed.**
+  The question flagged here previously was whether short-exposure assays earn their
+  place at all, given the liability is chronic. They do, but not for the reason the
+  first draft implied: read as hazard detection they are weak, and read as **margin
+  construction** they are useful, since a cytotoxic concentration far above free
+  exposure argues direct cytotoxicity is not the mechanism and one near it is a flag
+  whatever the duration. The `informs` fields were rewritten accordingly rather than
+  the methods deleted. Two gaps were upstream of everything else and are now filled:
+  **which organ** is at risk is not given for this endpoint the way an assay is given
+  for genotoxicity, so an organ-selection step reads the Step 2 and 3 output the
+  workflow already has; and **free concentration** was the undefined denominator of
+  every margin the entry reported. Check whether the organ-selection step belongs
+  here or is really a workflow step, and whether protein binding belongs in a NAM
+  catalog at all.
+  - A route-of-exposure confusion recurs across the organ blocks and is the thing most
+    worth checking. The reconstructed cornea and the skin irritation and sensitisation
+    assays were all built for **contact** exposure, and these blocks are about
+    systemic dosing. The skin entry is the sharpest case: its well-covered half
+    answers a dermal contact question, which is usually not the question a
+    systemically dosed compound poses, so a plan item citing the sensitisation route
+    for a systemic liability has answered something else. The reconstructed cornea is
+    flagged in-file as the candidate most likely to be rejected.
+  - The liver, lung, eye and skin blocks each now carry a `coverage_note` separating
+    sub-questions that were conflated. Check the claims that coverage ends entirely:
+    idiosyncratic liver injury, immune-mediated pneumonitis, optic neuropathy, and the
+    severe cutaneous reactions. Each is asserted as `not_assessed` territory, and each
+    is a judgement the owner should confirm rather than inherit.
 - **`photosafety`.** The gating decision is an absorption threshold that comes from
   guidance, and the entry refuses to name it. Check that the threshold, once you add
   it, lives in `guidelines.md` and not in the method description.
-- **Tier assignment for the absorption screen.** Measured absorption is physical
-  chemistry, not modelling; it sits in `in_silico` for want of a better tier. The
-  tier vocabulary may need a fifth value.
+- **Tier assignment for the physical-chemistry methods.** Measured absorption in
+  `photosafety` is physical chemistry, not modelling; it sits in `in_silico` for want
+  of a better tier. The free-concentration method added to `target_organ_toxicity` is
+  the same problem and sits in `biochemical` for the same reason. Two instances means
+  this is a gap in the vocabulary rather than a one-off, so the tier list probably
+  needs a fifth value for measurement that is neither a model nor an assay of
+  biological response.
 
 ## Shape of an entry
 
