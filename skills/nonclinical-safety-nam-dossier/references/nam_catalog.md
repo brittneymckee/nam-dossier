@@ -1,64 +1,146 @@
 # NAM catalog
 
-A menu of new approach methods per liability code, used by Step 6 of the workflow to
-turn each identified risk into a proposed experiment.
+A menu of new approach methods per liability, used by Step 6 of the workflow to turn
+each identified risk into a proposed experiment.
 
-**TODO (owner): this catalog is unfilled, and filling it is expert work.** Assay
-selection, concentration ranges, acceptance criteria and the question of what a given
-result licenses are judgement calls that belong to a toxicologist and to the testing
-lab that will run the work. Write it from your own domain knowledge and current
-method guidance, not from a model's recall.
+**The catalog itself is `nam_catalog.yaml`.** That file is the single source of truth
+and the only one the skill and the harness read. This file explains how it is built,
+how to review it, and why it is shaped the way it is. Keep the two in step.
 
-Until it is filled in, Step 6 can still state the *decision* each liability needs
-resolved, and should say plainly that the specific method is not yet specified rather
-than invent one.
+## Current state: a skeleton under review
 
-## Required shape of an entry
+`nam_catalog.yaml` has an entry for all 12 endpoint codes in
+`liability_taxonomy.yaml`, plus organ-specific blocks for `target_organ_toxicity`:
+16 entries and 44 candidate methods.
 
-One block per liability code, with methods ordered cheapest and most
-decision-relevant first — in silico, then biochemical, then cell-based, then complex
-in vitro such as microphysiological systems and organoids.
+**None of it is reviewed, and the skill treats it that way.** Every method carries
+`review_status: candidate_unreviewed`, and an unreviewed method counts as no method:
+a dossier built today still emits `method_specified: false` and still says the method
+is not specified. Nothing reaches a memo as a recommendation until a toxicologist
+sets `review_status: owner_reviewed` on the specific method.
+
+That is what makes it safe to have written anything at all. This file previously said
+assay selection must come from a toxicologist rather than a model's recall, and that
+is still true. The skeleton does not work around it — it makes the review cheap by
+laying out the structure and the reasoning, while the unreviewed state keeps the
+contents out of any output.
+
+### What was written, and what was not
+
+| Field | State | Why |
+|---|---|---|
+| `decision_question` | Written | The question the liability poses. Reviewable as prose. |
+| `measures` | Written | What the assay physically reports. |
+| `informs` | Written | Which decision the result moves, and in which direction. |
+| `limits` | **Written at length** | What a negative result does *not* establish. The field this file calls easy to leave thin. |
+| `animal_study_triggers` | **Written at length** | Where in vivo work is still expected. The other field easy to leave thin. |
+| `method`, `tier` | Candidate only | Families of assay, not protocols. Keep, rename or delete each one. |
+| Concentrations, durations, acceptance criteria, positive controls | **Absent** | Inventing these would breach hard rule 3. Each entry carries `parameters_todo` instead. |
+| Performance figures | **Absent** | No assay is described as validated, qualified or accepted. Where standing is evolving, `limits` says so. |
+| Guideline designations | **Absent** | See below. |
+
+## Why no entry names an ICH or OECD number
+
+`guidelines.md` requires that a dossier cite a guideline by the `id` of an entry in
+that file, and that the skill never restate a designation from memory. That file has
+no entries yet.
+
+So every `guideline_ref` in the catalog carries `guideline_id: null` plus
+`document_needed` — a prose description of the document that has to be looked up.
+When you add the entry to `guidelines.md`, its `id` goes here and `document_needed`
+stays as the record of why it was wanted.
+
+This is deliberate and not an oversight. A wrong designation in a safety document is
+worse than an absent one, and hard rule 4 means no reference in this repo is ever
+marked verified anyway. The catalog describes the document; you supply the number.
+
+## Reviewing an entry
+
+Work one endpoint at a time. For each method:
+
+1. **Keep, rename or delete.** Is this current practice for this liability, or merely
+   historically common? Delete freely — a shorter reviewed catalog beats a long
+   unreviewed one. Set `review_status: rejected` with a reason rather than deleting
+   outright if the candidate is one someone would otherwise propose again.
+2. **Check `measures` describes a physical quantity**, not a conclusion.
+3. **Check `informs` names a decision**, and says which direction each result moves
+   it. "Informs cardiac risk" is not a decision; "narrow margin justifies the next
+   tier" is.
+4. **Attack `limits`.** This is the field that keeps hard rule 2 intact at the
+   planning stage, and the one most worth your time. A negative NAM yields
+   `no_evidence_found` for the thing the assay measured, which is always narrower
+   than the liability. If `limits` does not state that gap precisely, the memo will
+   overclaim.
+5. **Fill `parameters_todo`**, then set `review_status: owner_reviewed`.
+
+Then review `animal_study_triggers` for the entry as a whole, and set
+`owner_reviewed: true` on the entry.
+
+### Where the skeleton is most likely to be wrong
+
+Worth looking at these first, because they are the judgement calls rather than the
+structure:
+
+- **`safety_pharm_respiratory`.** The candidate methods are airway epithelial assays,
+  and the entry says plainly that they answer a different question from the endpoint:
+  acute respiratory *function* is ventilation, and epithelial injury is not that. A
+  reviewer may conclude the in vitro methods do not belong in this entry at all.
+- **`carcinogenicity` and `reproductive_developmental`.** Both entries state that
+  these are not NAM-first endpoints today, and that the methods listed inform
+  human-relevance questions rather than constituting an assessment. If that is too
+  strong or not strong enough, it matters more than any method name.
+- **`target_organ_toxicity`.** Every method is acute and the liability is chronic.
+  The entry says so. Whether short-exposure assays earn their place at all is a real
+  question.
+- **`photosafety`.** The gating decision is an absorption threshold that comes from
+  guidance, and the entry refuses to name it. Check that the threshold, once you add
+  it, lives in `guidelines.md` and not in the method description.
+- **Tier assignment for the absorption screen.** Measured absorption is physical
+  chemistry, not modelling; it sits in `in_silico` for want of a better tier. The
+  tier vocabulary may need a fifth value.
+
+## Shape of an entry
 
 ```yaml
-liability_code: <code from liability_taxonomy.yaml>
-methods:
-  - method: <assay name>
-    tier: in_silico | biochemical | cell_based | complex_in_vitro
-    measures: <the physical quantity or endpoint it reports>
-    informs: <the decision this result would move, and in which direction>
-    limits: <what a negative result does NOT establish>
-    guideline_refs:
-      - ref: <ICH / FDA / EMA / OECD identifier>
-        verification: needs_human_verification
-animal_study_triggers:
-  - trigger: <result or regulatory need that would still call for in vivo work>
-    study: <which study>
-    guideline_refs:
-      - ref: <identifier>
-        verification: needs_human_verification
+- liability_code: <code from liability_taxonomy.yaml>
+  organ_hint: <plain organ word, target_organ_toxicity only; never a MedDRA term>
+  soc: null
+  owner_reviewed: false
+  decision_question: <the question this liability poses>
+  parameters_todo: <the numbers an expert must supply>
+  methods:
+    - method: <assay family>
+      tier: in_silico | biochemical | cell_based | complex_in_vitro
+      review_status: candidate_unreviewed | owner_reviewed | rejected
+      provenance: <where this candidate came from>
+      measures: <the physical quantity or endpoint it reports>
+      informs: <the decision this result would move, and in which direction>
+      limits: <what a negative result does NOT establish>
+  animal_study_triggers:
+    - trigger: <result or regulatory need that would still call for in vivo work>
+      study: <which study>
+      guideline_refs:
+        - guideline_id: null
+          document_needed: <description of the document to look up>
+          designation: null
+          verification: needs_human_verification
 ```
 
-Two fields matter more than the rest and are easy to leave thin:
+Methods are ordered cheapest and most decision-relevant first: in silico, then
+biochemical, then cell-based, then complex in vitro such as microphysiological
+systems and organoids.
 
-- **`limits`** keeps hard rule 2 intact at the planning stage. A NAM that comes back
-  negative yields `no_evidence_found` for the thing it measured, which is narrower
-  than the liability. Write down that gap when you specify the assay.
-- **`animal_study_triggers`** keeps the skill honest about scope. A NAM-first plan
-  reduces and refines animal use and sequences it later. It does not claim to remove
-  it, and it does not decide what a regulator will accept. Where in vivo data is
-  still generally expected, the entry should say so rather than imply a non-animal
-  package is sufficient.
+## The organ axis and MedDRA
 
-## Entries to write
+`target_organ_toxicity` entries are keyed by `organ_hint`, a plain English organ word
+— `liver`, `lung`, `eye`, `skin`. **`organ_hint` is not a MedDRA System Organ Class
+and must never be set to one.** MedDRA is licensed and may not be redistributed, which
+is why `meddra_soc.yaml` ships empty; see CLAUDE.md. `soc` is null throughout the
+catalog. The dossier carries the SOC, and mapping an `organ_hint` to a SOC happens
+wherever the licence position is settled.
 
-One per mandatory code in `liability_taxonomy.yaml`, at minimum:
-
-- [ ] `cv_qt_proarrhythmia`
-- [ ] `cv_hemodynamic`
-- [ ] `cns_neurotoxicity`
-- [ ] `respiratory`
-- [ ] `genotoxicity`
-- [ ] one per additional code you add to the vocabulary
+A plan item for `target_organ_toxicity` must still carry the `soc` from the dossier,
+because the taxonomy sets `soc_hint: required` for that endpoint.
 
 ## Notes for whoever fills this in
 
@@ -69,3 +151,7 @@ One per mandatory code in `liability_taxonomy.yaml`, at minimum:
   the question is open.
 - Prefer naming the endpoint over naming a vendor platform, so an entry stays usable
   when a lab switches suppliers.
+- **Do not let the catalog imply animals are no longer needed.** Four entries say the
+  opposite in as many words. `drug_interaction_liability` is the one place where the
+  in vitro package genuinely carries the regulatory decision, and overstating the
+  others would discredit that one.

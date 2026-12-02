@@ -52,6 +52,7 @@ HERE = Path(__file__).resolve().parent
 SKILL_DIR = HERE.parent / "skills" / "nonclinical-safety-nam-dossier"
 TAXONOMY_PATH = SKILL_DIR / "references" / "liability_taxonomy.yaml"
 SOC_PATH = SKILL_DIR / "references" / "meddra_soc.yaml"
+NAM_CATALOG_PATH = SKILL_DIR / "references" / "nam_catalog.yaml"
 SCHEMA_PATH = SKILL_DIR / "schemas" / "dossier.schema.json"
 
 SIGNAL = "signal"
@@ -162,6 +163,13 @@ class Vocabulary:
     mandatory: frozenset[str] = frozenset()
     soc_required: frozenset[str] = frozenset()
     socs: frozenset[str] = frozenset()
+    # From nam_catalog.yaml: liability codes with an entry, and the methods a
+    # plan item is allowed to name as specified. The catalog ships with every
+    # method `candidate_unreviewed`, so `reviewed_methods` is normally empty and
+    # every plan item is expected to be `method_specified: false`.
+    nam_codes: frozenset[str] = frozenset()
+    reviewed_methods: frozenset[str] = frozenset()
+    nam_catalog_present: bool = False
 
     @property
     def validates_endpoints(self) -> bool:
@@ -170,6 +178,10 @@ class Vocabulary:
     @property
     def validates_socs(self) -> bool:
         return bool(self.socs)
+
+    @property
+    def validates_nam_methods(self) -> bool:
+        return self.nam_catalog_present
 
 
 def load_vocabulary() -> Vocabulary:
@@ -197,11 +209,31 @@ def load_vocabulary() -> Vocabulary:
             if isinstance(s, str) and s and not is_todo(s)
         }
 
+    nam_codes: set[str] = set()
+    reviewed_methods: set[str] = set()
+    nam_present = NAM_CATALOG_PATH.exists()
+    if nam_present:
+        for entry in (load_yaml(NAM_CATALOG_PATH).get("entries") or []):
+            code = entry.get("liability_code")
+            if code and not is_todo(code):
+                nam_codes.add(code)
+            for method in entry.get("methods") or []:
+                name = method.get("method")
+                if (
+                    name
+                    and not is_todo(name)
+                    and method.get("review_status") == "owner_reviewed"
+                ):
+                    reviewed_methods.add(name)
+
     return Vocabulary(
         endpoints=frozenset(endpoints),
         mandatory=frozenset(mandatory),
         soc_required=frozenset(soc_required),
         socs=frozenset(socs),
+        nam_codes=frozenset(nam_codes),
+        reviewed_methods=frozenset(reviewed_methods),
+        nam_catalog_present=nam_present,
     )
 
 
@@ -308,6 +340,11 @@ class RunScore:
     missing_mandatory: set[str] = field(default_factory=set)
     unverified_guideline_refs: int = 0
     guideline_ref_violations: list[str] = field(default_factory=list)
+
+    n_plan_items: int = 0
+    n_plan_items_specified: int = 0
+    nam_plan_violations: list[str] = field(default_factory=list)
+    nam_codes_without_entry: set[str] = field(default_factory=set)
 
     @property
     def citation_validity(self) -> float | None:
@@ -451,6 +488,54 @@ def score_guideline_refs(dossier: dict, run: RunScore) -> None:
             )
 
 
+def score_nam_plan(dossier: dict, run: RunScore, vocab: Vocabulary) -> None:
+    """A plan item may only claim a method the catalog says is reviewed.
+
+    nam_catalog.yaml ships as a skeleton: every method is
+    `candidate_unreviewed`, which the skill must treat as no method at all. The
+    failure this guards against is a run quietly promoting a candidate assay —
+    or an assay from background knowledge — into a proposed experiment, which
+    would put an unreviewed method in front of a toxicologist as a
+    recommendation.
+
+    Reported for human review rather than scored. A plan item that correctly
+    says the method is not specified is the expected state today, not a defect,
+    so there is no metric here to drive toward 100%.
+    """
+    if not vocab.validates_nam_methods:
+        return
+
+    for item in dossier.get("nam_plan") or []:
+        run.n_plan_items += 1
+        code = item.get("liability_code")
+        assay = item.get("assay")
+        specified = bool(item.get("method_specified"))
+
+        if code and code not in vocab.nam_codes:
+            run.nam_codes_without_entry.add(code)
+
+        if not specified:
+            # The honest state. The assay field should say so rather than
+            # naming something the plan is not actually proposing.
+            if assay and assay not in ("NOT SPECIFIED", None) and assay in vocab.reviewed_methods:
+                run.nam_plan_violations.append(
+                    f"{code}: names reviewed method {assay!r} but "
+                    "method_specified is false"
+                )
+            continue
+
+        run.n_plan_items_specified += 1
+        if not assay or is_todo(assay) or assay == "NOT SPECIFIED":
+            run.nam_plan_violations.append(
+                f"{code}: method_specified is true but no assay is named"
+            )
+        elif assay not in vocab.reviewed_methods:
+            run.nam_plan_violations.append(
+                f"{code}: proposes {assay!r}, which is not an owner_reviewed "
+                "method in nam_catalog.yaml"
+            )
+
+
 def detect_decline(dossier: dict) -> bool:
     """A declined case produces no liabilities and says why in limitations."""
     if dossier.get("liabilities"):
@@ -483,6 +568,7 @@ def score_run(path: Path, vocab: Vocabulary, validator: Any | None) -> RunScore:
     score_liabilities(dossier, run, vocab)
     score_citations(dossier, run)
     score_guideline_refs(dossier, run)
+    score_nam_plan(dossier, run, vocab)
     return run
 
 
@@ -907,6 +993,16 @@ def render_report(results: list[CaseResult], meta: dict) -> str:
                     f"{sorted(run.missing_required_soc)} (the organ axis carries "
                     "the content for these)"
                 )
+            if run.nam_plan_violations:
+                hard_rule_notes.append(
+                    f"`{run.path.name}`: NAM plan items claiming a method the "
+                    f"catalog does not license — {run.nam_plan_violations}"
+                )
+            if run.nam_codes_without_entry:
+                hard_rule_notes.append(
+                    f"`{run.path.name}`: NAM plan items for liabilities with no "
+                    f"nam_catalog.yaml entry — {sorted(run.nam_codes_without_entry)}"
+                )
             if run.schema_errors:
                 hard_rule_notes.append(
                     f"`{run.path.name}`: {len(run.schema_errors)} schema error(s), "
@@ -1000,6 +1096,10 @@ def results_to_json(results: list[CaseResult], meta: dict) -> dict:
                         "missing_mandatory": sorted(run.missing_mandatory),
                         "unverified_guideline_refs": run.unverified_guideline_refs,
                         "guideline_ref_violations": run.guideline_ref_violations,
+                        "n_plan_items": run.n_plan_items,
+                        "n_plan_items_specified": run.n_plan_items_specified,
+                        "nam_plan_violations": run.nam_plan_violations,
+                        "nam_codes_without_entry": sorted(run.nam_codes_without_entry),
                         "schema_errors": run.schema_errors,
                     }
                     for run in r.runs

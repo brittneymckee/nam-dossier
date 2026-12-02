@@ -266,8 +266,20 @@ Confidence describes **how strong the evidence is**, not how likely harm is:
 
 ### Step 6. NAM-first testing plan
 
+Read `references/nam_catalog.yaml`. It is the catalog; `nam_catalog.md` explains it.
+Match on `liability_code`, and for `target_organ_toxicity` also on `organ_hint`,
+falling back to the entry whose `organ_hint` is null.
+
+**A method is only proposable if its `review_status` is `owner_reviewed`.** A method
+marked `candidate_unreviewed` counts as no method at all: take the entry's
+`decision_question`, say plainly that the method is not yet specified, and set
+`method_specified: false`. Never present a candidate as a proposed assay, and never
+supply an assay name from background knowledge when the catalog has none — that is
+hard rule 1. As of catalog v0.1.0 **no method is reviewed**, so every plan item is
+expected to come out `method_specified: false`.
+
 For each liability with status `signal` or `no_evidence_found`, propose at least one
-NAM from `references/nam_catalog.md`. Each plan item states:
+NAM. Each plan item states:
 
 - the **assay** and what it measures
 - the **decision it informs**: what result would raise or lower concern
@@ -277,9 +289,17 @@ NAM from `references/nam_catalog.md`. Each plan item states:
 
 Order the plan so the cheapest and most decision-relevant methods come first: in
 silico, then biochemical, then cell-based, then complex in vitro (MPS, organoids).
-Be candid where regulators still generally expect in vivo data (for example before
-first-in-human under ICH M3(R2)). A NAM-first plan reduces and refines animal use. It
-does not claim to remove it.
+
+**Carry the entry's `limits` text into the memo alongside the method.** A negative
+NAM result yields `no_evidence_found` for the thing the assay measured, which is
+always narrower than the liability. The memo's "What a negative result does *not*
+establish" column is where that gap goes, and `limits` is where the text comes from.
+
+**Carry the entry's `animal_study_triggers` as written, including where they say an
+endpoint is not addressable without animals.** Several entries say exactly that, and
+softening one would misrepresent the catalog. A NAM-first plan reduces, refines and
+re-sequences animal use. It does not claim to remove it, and the skill does not
+decide what a regulator will accept.
 
 Do not propose a NAM for `evidence_against_risk` unless the evidence is low confidence.
 
@@ -317,6 +337,12 @@ The memo and JSON must agree: same claims, same IDs, same statuses.
       injury, or the reverse.
 - [ ] Failed or empty queries are in the log, and the domains they leave uncovered are
       marked `not_assessed` or `no_evidence_found`.
+- [ ] No plan item sets `method_specified: true` unless it names a method whose
+      `review_status` in `nam_catalog.yaml` is `owner_reviewed`. No assay name comes
+      from background knowledge.
+- [ ] Every plan item carries the catalog entry's `limits` into the memo's "what a
+      negative result does not establish" column, and no `animal_study_trigger` has
+      been softened or dropped.
 - [ ] The disclaimer appears at the top and bottom of the memo and in the JSON.
 
 ## References
@@ -327,7 +353,9 @@ The memo and JSON must agree: same claims, same IDs, same statuses.
   `liability_taxonomy.md` explains how to classify on three axes
 - `references/meddra_soc.yaml`: the SOC list for the organ axis, shipped empty for
   licensing reasons, with instructions
-- `references/nam_catalog.md`: NAM options and animal-study triggers per liability
+- `references/nam_catalog.yaml`: NAM options and animal-study triggers per liability.
+  The single source of truth; `nam_catalog.md` explains how to review it. Every
+  method is currently `candidate_unreviewed`, which the skill treats as no method
 - `references/guidelines.md`: guideline notes, **all pending human verification**
 - `schemas/dossier.schema.json`: output contract
 - `templates/memo_template.md`: memo layout
