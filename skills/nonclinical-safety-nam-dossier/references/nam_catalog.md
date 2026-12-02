@@ -11,7 +11,9 @@ how to review it, and why it is shaped the way it is. Keep the two in step.
 
 `nam_catalog.yaml` has an entry for all 12 endpoint codes in
 `liability_taxonomy.yaml`, plus organ-specific blocks for `target_organ_toxicity`:
-16 entries and 44 candidate methods.
+16 entries and 50 candidate methods. Three entries — `safety_pharm_respiratory`,
+`carcinogenicity` and `reproductive_developmental` — have been through a first review
+pass and carry a `coverage_note`; the rest are as first written.
 
 **None of it is reviewed, and the skill treats it that way.** Every method carries
 `review_status: candidate_unreviewed`, and an unreviewed method counts as no method:
@@ -103,10 +105,16 @@ structure:
   genotoxic positive generally *removes* the need for a bioassay rather than
   triggering one — and decide whether the in vitro cell transformation assay belongs
   at all, given its use is in chemicals rather than pharmaceuticals.
-- **`reproductive_developmental`.** Still says this is not a NAM-first endpoint and
-  that the methods listed screen and prioritise rather than replace anything. Not yet
-  reviewed, and not yet given the three-question treatment that carcinogenicity got;
-  it may need it.
+- **`reproductive_developmental` — reworked once already, and still unreviewed.** The
+  first draft said flatly that the methods "do not replace any of it", which was an
+  overcorrection: the current guidance revision does contemplate a **qualified**
+  alternative assay substituting for one of the two species in the embryo-fetal
+  study. The entry now splits by life stage, because coverage is wildly uneven —
+  embryo-fetal has that narrow route into the package, fertility is poorly covered,
+  and pre- and postnatal has essentially nothing. Check that the qualified-versus-
+  screening distinction is drawn correctly, since it is the whole regulatory question
+  for this endpoint, and that the deferral lever (timing tied to the enrolled
+  population) is described accurately.
 - **`target_organ_toxicity`.** Every method is acute and the liability is chronic.
   The entry says so. Whether short-exposure assays earn their place at all is a real
   question.

@@ -1295,56 +1295,222 @@ entries:
     soc: null
     owner_reviewed: false
     decision_question: >-
-      Does the compound impair fertility, or harm the embryo or fetus, and at
-      what exposure relative to the clinical dose?
+      Read by life stage, because the stages are assessed by different studies
+      and answered by different evidence: does the compound impair fertility or
+      early embryonic development; does it harm the embryo or fetus during
+      organogenesis; and does it affect parturition, lactation or the
+      development of offspring after birth?
     parameters_todo: >-
-      Concentrations, exposure windows, and the prediction model or decision
-      rule used to turn an in vitro result into a hazard call. The decision
-      rule is the part that carries the inference. TODO (owner).
+      The intended clinical population is the first thing needed and is not an
+      assay parameter: whether women of childbearing potential are to be
+      enrolled, and under what contraception requirements, drives both whether
+      and when studies are expected. Then exposure windows, concentrations, and
+      the decision rule that turns an alternative-assay result into a hazard
+      call. **The decision rule carries the inference, not the assay**, and for
+      a qualified alternative assay the rule is part of what was qualified.
+      TODO (owner).
+    coverage_note: >-
+      **The three life stages have wildly uneven coverage, and this is the
+      endpoint where a single conclusion would be most misleading.**
+
+      Embryo-fetal development is the best-covered stage and the only one with
+      a route into the regulatory package: the current guidance revision
+      contemplates a **qualified** alternative assay substituting for one of
+      the two species conventionally required, under conditions the guidance
+      sets. That is a genuine reduction and it is narrow.
+
+      Fertility and early embryonic development are poorly covered.
+      Spermatogenesis, oocyte maturation, cyclicity, mating and implantation
+      are systems-level processes, and in vitro germ cell and gonadal models
+      are not at a stage to answer them.
+
+      Pre- and postnatal development has **essentially no in vitro coverage at
+      all.** Parturition, lactation, maternal care and offspring growth and
+      neurodevelopment are whole-organism, multi-generational outcomes.
+
+      A plan item here names the life stage it addresses. A dossier that
+      reports one status for "reproductive toxicity" on the strength of an
+      embryo-fetal assay has overstated two stages it never tested.
     methods:
-      - method: Structural and mechanistic review against known
-          developmental-toxicity pathways
+      - method: >-
+          Determination of whether, and when, a reproductive assessment is
+          required, including whether it can be deferred by restricting the
+          enrolled population
         tier: in_silico
         review_status: candidate_unreviewed
-        provenance: candidate method family, proposed here rather than in the draft file
-        measures: Nothing.
+        provenance: >-
+          candidate step, added during review. Absent from the first skeleton,
+          which went straight to hazard — the same omission found in the
+          carcinogenicity entry.
+        measures: >-
+          Nothing. A documentary assessment against the applicable guidance of
+          the intended population, the trial phase and the contraception
+          requirements in force.
         informs: >-
-          Whether a known mechanism — retinoid signalling, angiogenesis
-          inhibition, hormone disruption — is plausible.
-        limits: Association only, and the pathway inventory is incomplete.
-      - method: Embryonic stem cell or whole-embryo culture assays
+          Which studies are expected and by when. **This endpoint has a lever
+          the others do not: timing is tied to the population enrolled**, so
+          restricting enrolment can legitimately defer a study rather than
+          waive it. That is a programme decision with a scientific consequence,
+          and it belongs in the plan rather than being treated as separate from
+          it.
+        limits: >-
+          A conclusion about what is required and when, not about the molecule.
+          **Deferred is not cleared**: the study is still expected later, and a
+          memo must not let a deferral read as an absence of hazard. The
+          criteria are regulatory and regional and may diverge between markets.
+      - method: >-
+          Target biology and genetic evidence for a developmental role
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, added during review. Uses output the
+          workflow already gathers at Step 2 rather than new work.
+        measures: >-
+          Nothing new. It reads the Step 2 target-level output — expression in
+          developing tissue, knockout and loss-of-function phenotypes, human
+          Mendelian disease associations — for evidence that the target has a
+          developmental function.
+        informs: >-
+          Whether on-target developmental harm is plausible, which for a
+          mechanism-driven liability is often **stronger evidence than any
+          in vitro assay in this entry**. An embryonic-lethal or malformation
+          knockout phenotype is a serious developmental signal, and it is
+          citable to a record the workflow already retrieved.
+        limits: >-
+          On-target only: it says nothing about developmental harm from
+          chemistry or from an off-target activity. A knockout removes the
+          target from conception onward, which is not what a drug given during
+          organogenesis does, so phenotype severity does not transfer to risk
+          magnitude. Absence of a developmental phenotype is weak reassurance,
+          since the gene may not have been studied in that context. Inherits
+          every limit of the sources, including that expression data is RNA and
+          not protein — see connectors.md.
+      - method: >-
+          Structural and mechanistic alert review against known developmental
+          pathways
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, carried over from the first skeleton
+        measures: Nothing. A structural and mechanistic assessment.
+        informs: >-
+          Whether a known developmental mechanism is plausible — retinoid
+          signalling, angiogenesis inhibition, folate pathway interference,
+          hormone disruption — which determines whether and which of the
+          assays below are worth running.
+        limits: >-
+          Association with chemical classes and pathways, not a prediction
+          about this molecule, and the pathway inventory is incomplete. Absence
+          of an alert is not reassurance.
+      - method: >-
+          Embryo-fetal developmental toxicity alternative assay
         tier: cell_based
         review_status: candidate_unreviewed
-        provenance: candidate method family, proposed here rather than in the draft file
+        provenance: >-
+          candidate method family, carried over from the first skeleton and
+          expanded during review to separate the qualification question from
+          the screening use
         measures: >-
-          Differentiation, viability or morphological scoring in a stem cell or
-          cultured embryo preparation.
+          Differentiation, viability, metabolic or morphological endpoints
+          scored against a defined rule, in a stem-cell-based system, a
+          cultured rodent embryo, or a non-mammalian embryo model.
         informs: >-
-          An early flag for developmental hazard, useful for ranking compounds.
+          Two quite different things, and they should not be conflated. As a
+          screen, it ranks compounds and flags a developmental concern early.
+          As a **qualified** assay under the current guidance revision, it may
+          substitute for one of the two species in the embryo-fetal study —
+          but qualification is a formal, demanding exercise specific to the
+          assay, the decision rule and the context of use, and an assay is not
+          qualified merely because it is published or widely used.
         limits: >-
-          **No in vitro system reproduces maternal-fetal physiology**: no
-          placenta, no maternal metabolism, no exposure across gestation, and
-          no fetal growth. A negative result is `no_evidence_found` in a
-          reduced system. Fertility, parturition and postnatal development are
-          not addressed by anything here at all. Species differences in
-          developmental toxicity are large and these models do not resolve
-          them.
+          **Do not describe an assay as qualified unless the owner has recorded
+          that it is**, for this context of use; the distinction between a
+          screen and a qualified assay is the whole regulatory question here
+          and the repo asserts nothing about any assay's status.
+
+          "Alternative" does not mean animal-free: cultured rodent embryos and
+          non-mammalian embryo models use animals or animal embryos. The
+          reduction is real and worth stating accurately.
+
+          **Species sensitivity is the defining problem of this endpoint**, not
+          a footnote — the reason the conventional package uses two species is
+          that a potent human developmental toxicant can be near-silent in one
+          common laboratory species and florid in another. A reduced system
+          does not resolve that; it adds another species-or-model question. The
+          thalidomide case in `evals/cases.yaml` is the canonical illustration.
+
+          No in vitro system reproduces maternal-fetal physiology: no placenta
+          unless explicitly modelled, no maternal metabolism, no exposure
+          sustained across gestation, no fetal growth. A negative result is
+          `no_evidence_found` for the endpoints scored in that system, and
+          says nothing about fertility or postnatal development.
+      - method: Placental transfer model
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, added during review
+        measures: >-
+          Transfer of the compound across a placental barrier preparation,
+          typically as a permeability or transfer rate.
+        informs: >-
+          Whether the fetus is exposed at all, which gates the relevance of
+          every other result in this entry. A developmental signal in a dish
+          matters less if transfer is negligible, and more if it is not.
+        limits: >-
+          Exposure, not toxicity: transfer says nothing about harm, and no
+          transfer is not safety, because maternal effects can harm a fetus
+          without the drug reaching it. Barrier properties change across
+          gestation and the model represents one stage at best. Active
+          transport and metabolism in the real placenta may not be
+          reproduced.
     animal_study_triggers:
       - trigger: >-
-          **Like carcinogenicity, this is not a NAM-first endpoint today.**
-          Reproductive and developmental toxicity assessment rests on in vivo
-          studies covering fertility, embryo-fetal development and pre- and
-          postnatal development. The methods above screen and prioritise; they
-          do not replace any of it.
+          **Fertility, early embryonic development, parturition, lactation and
+          postnatal development are not addressable by any method in this
+          entry.** These stages require whole-organism, and for the postnatal
+          stage multi-generational, assessment. Where a reproductive assessment
+          is required, treat the in vivo studies covering these stages as
+          expected. The methods above screen, prioritise and inform exposure;
+          they do not replace them.
         study: >-
-          TODO (owner): the reproductive toxicity study set, and its timing
-          relative to clinical trials and to the populations being enrolled.
+          TODO (owner): the fertility and early embryonic development study,
+          and the pre- and postnatal development study, with timing relative to
+          the trials and populations being enrolled.
         guideline_refs:
           - guideline_id: null
             document_needed: >-
-              The ICH guidance on detection of reproductive and developmental
-              toxicity for human pharmaceuticals, which defines the study set
-              and the timing expectations.
+              The current revision of the ICH guidance on detection of
+              reproductive and developmental toxicity for human
+              pharmaceuticals, which defines the study set by life stage. Take
+              the revision in force, since this guidance was substantially
+              revised and the alternative-assay provisions are not in earlier
+              versions.
+            designation: null
+            verification: needs_human_verification
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on nonclinical safety studies for the conduct of
+              human clinical trials, for the timing of reproductive studies
+              against trial phase and enrolled population, including what may
+              be deferred and under what conditions.
+            designation: null
+            verification: needs_human_verification
+      - trigger: >-
+          Embryo-fetal development, where the question is narrower: whether a
+          **qualified** alternative assay substitutes for one species under the
+          conditions the guidance sets, or whether both species are studied.
+          This is the one place in the endpoint where the answer is not simply
+          "in vivo", and it turns on qualification rather than on the assay's
+          scientific merit.
+        study: >-
+          TODO (owner): whether any alternative assay available to this
+          programme is qualified for this context of use, and if not, the
+          two-species embryo-fetal study.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The current revision of the reproductive toxicity guidance, for
+              the alternative-assay provisions and what qualification requires.
             designation: null
             verification: needs_human_verification
 
