@@ -45,7 +45,8 @@ All ICH designations in the taxonomy are unverified — see hard rule 4.
 │       │   ├── liability_taxonomy.md    # how to classify; human notes
 │       │   ├── meddra_soc.yaml          # organ axis; ships empty (licensing)
 │       │   ├── connectors.md            # what each source can and cannot show (TODO)
-│       │   ├── nam_catalog.md           # risk → NAM options → animal triggers (TODO)
+│       │   ├── nam_catalog.yaml         # risk → NAM options → animal triggers
+│       │   ├── nam_catalog.md           # how to review the catalog
 │       │   └── guidelines.md            # ICH / FDA / OECD notes, ALL unverified (TODO)
 │       ├── schemas/
 │       │   └── dossier.schema.json      # JSON sidecar contract (read by evals)
@@ -69,7 +70,7 @@ left as structured TODOs:
 
 | File | What's needed |
 |---|---|
-| `references/nam_catalog.md` | The actual NAM entries per liability. Structure and required fields are specified; the methods are yours to write. |
+| `references/nam_catalog.yaml` | **Review, not authoring.** A skeleton exists: 16 entries covering all 12 endpoint codes, 52 candidate methods, with `limits` and `animal_study_triggers` written out. Every method is `candidate_unreviewed`, which the skill treats as no method, so nothing reaches a memo until you set `review_status: owner_reviewed`. `nam_catalog.md` explains how to review one. |
 | `references/guidelines.md` | Guideline entries, looked up rather than recalled. Everything stays `needs_human_verification` permanently. |
 | `references/connectors.md` | Per-source "cannot support" and gotcha notes, from your own use of each connector. |
 | `references/liability_taxonomy.yaml` | Confirm every ICH designation against ich.org; decide the open scope questions it lists. |

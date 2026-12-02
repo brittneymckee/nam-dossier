@@ -1,0 +1,1917 @@
+# NAM catalog — machine-readable source of truth
+#
+# One entry per liability, giving the new approach methods Step 6 may propose.
+# Read by the skill at Step 6 and validated by evals/run_eval.py.
+#
+# ---------------------------------------------------------------------------
+# READ THIS BEFORE USING OR EDITING
+# ---------------------------------------------------------------------------
+# This file is a SKELETON UNDER REVIEW, not a filled catalog. Every method
+# below carries `review_status: candidate_unreviewed`, and the skill treats an
+# unreviewed method as NO METHOD: a dossier built from this file today still
+# emits `method_specified: false` and still says the method is not specified.
+# Nothing here reaches a memo as a recommendation until a toxicologist sets
+# `review_status: owner_reviewed` on the specific method.
+#
+# That is deliberate. nam_catalog.md says assay selection is expert work and
+# must not come from a model's recall. So the split here is:
+#
+#   Written out, and reviewable as prose:
+#     decision_question, measures, informs, limits, animal_study_triggers
+#     These are reasoning about what a result would and would not license.
+#     `limits` and `animal_study_triggers` are the two fields nam_catalog.md
+#     calls easy to leave thin, so they are the ones written at length.
+#
+#   Candidate only, to be kept / renamed / deleted by the owner:
+#     method, tier
+#     Method names are families of assay, not protocols. Provenance is on each
+#     one. They are starting points for review.
+#
+#   Deliberately absent, and must stay absent until an expert supplies them:
+#     concentrations, exposure durations, acceptance criteria, positive
+#     controls, performance figures (sensitivity, specificity, predictivity),
+#     and every guideline designation.
+#
+# Hard rule 3 forbids inventing assay data. A concentration range or an
+# acceptance criterion invented here would be exactly that, so each entry
+# carries `parameters_todo` instead of numbers.
+#
+# ---------------------------------------------------------------------------
+# Coupling to guidelines.md
+# ---------------------------------------------------------------------------
+# guidelines.md requires that a dossier cite a guideline by the `id` of an
+# entry in that file, and that the skill never restate a designation from
+# memory. guidelines.md currently has no entries. So every guideline_ref here
+# carries `guideline_id: null` plus `document_needed`, a prose description of
+# the document that has to be looked up. When the owner adds the entry to
+# guidelines.md, the `id` goes here and `document_needed` can stay as the
+# reason it was wanted.
+#
+# This is why no entry below names an ICH or OECD number. Not an oversight:
+# a wrong designation in a safety document is worse than an absent one, and
+# guidelines.md says to look each one up rather than fill in a remembered
+# number. See hard rule 4 in SKILL.md.
+
+version: 0.1.0
+status: skeleton_under_review
+
+review_states:
+  candidate_unreviewed: >-
+    Proposed as a starting point, from general method families rather than from
+    a reviewed source. The skill treats this as no method specified. Most
+    entries in this file are in this state.
+  owner_reviewed: >-
+    A toxicologist has confirmed the method is appropriate for this liability
+    and has supplied the parameters. Only then may the skill present it as a
+    proposed assay.
+  rejected: >-
+    Considered and ruled out. Kept with a reason, so the same candidate is not
+    proposed again.
+
+# What the skill does with this file, and what the harness checks.
+contract:
+  - >-
+    A plan item may only set `method_specified` true if it names a method whose
+    `review_status` is `owner_reviewed`.
+  - >-
+    A plan item for a liability with no entry here states the
+    `decision_question` from the entry if one exists, or says plainly that no
+    catalog entry exists, and leaves `method_specified` false.
+  - >-
+    Methods are proposed in tier order, cheapest and most decision-relevant
+    first: in_silico, biochemical, cell_based, complex_in_vitro.
+  - >-
+    A negative NAM result yields `no_evidence_found` for the thing the assay
+    measured, which is narrower than the liability. The `limits` text is what
+    the memo must carry alongside the result.
+
+# ---------------------------------------------------------------------------
+# Entries
+# ---------------------------------------------------------------------------
+# Keyed by liability_code from liability_taxonomy.yaml. `target_organ_toxicity`
+# additionally takes `organ_hint`, a plain-English organ word used to pick the
+# right block.
+#
+# `organ_hint` is NOT a MedDRA System Organ Class and must never be set to one:
+# MedDRA is licensed and may not be redistributed here, which is why
+# meddra_soc.yaml ships empty. `soc` stays null in this file; the dossier
+# carries the SOC, and mapping organ_hint to a SOC happens wherever the
+# MedDRA licence position is settled. See CLAUDE.md.
+
+entries:
+
+  # =========================================================================
+  - liability_code: cardiac_electrophysiology
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Does the compound carry a proarrhythmic liability at or near expected
+      clinical exposure, by any electrophysiological mechanism, and is the
+      margin wide enough to proceed without a dedicated in vivo study?
+    parameters_todo: >-
+      Concentrations and the free-fraction correction, holding and pulse
+      protocols, temperature, acceptance criteria, and the positive controls
+      for each assay. TODO (owner).
+    methods:
+      - method: Structure-based ion-channel liability prediction
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          A computed likelihood of interaction with cardiac ion channels from
+          structure alone. No physical quantity is measured.
+        informs: >-
+          Whether to run the channel panel early and broadly rather than
+          narrowly. A prediction may raise priority; it may never lower
+          concern on its own.
+        limits: >-
+          A clean in silico result establishes nothing about the molecule. It
+          is a triage aid. Models are trained on chemical space that may not
+          contain this compound, and no dossier may report an in silico
+          prediction as evidence against risk.
+      - method: Single-channel electrophysiology, hERG / IKr
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Fractional block of the potassium current carried by the channel, in
+          a heterologous expression system, as a function of concentration.
+        informs: >-
+          A potency value that can be set against a cited free plasma
+          concentration to give a margin. Narrow margin raises concern and
+          justifies the next tier; wide margin lowers it for this mechanism
+          only.
+        limits: >-
+          Block of one channel is not proarrhythmia. A compound can be clean
+          at this channel and still be proarrhythmic through late sodium,
+          calcium or multi-channel effects, and it can block this channel
+          without being proarrhythmic in an integrated preparation. A negative
+          result is `no_evidence_found` for this current, not for the
+          liability. Heterologous expression is not a cardiomyocyte: no
+          trafficking, metabolism or accessory-subunit effects are captured,
+          and a compound whose metabolite carries the activity will read clean.
+      - method: Multi-ion-channel panel
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Concentration-dependent block across several cardiac currents,
+          reported per channel.
+        informs: >-
+          Whether a single-channel signal is offset or compounded by activity
+          at other currents. This is the input an integrated proarrhythmia
+          model needs.
+        limits: >-
+          A panel is only as broad as its channel list, and the list is a
+          choice. Say which currents were tested, and treat every current not
+          on it as `not_assessed` rather than clean. Results do not combine
+          into a risk statement without a model, and the model is a separate
+          method with its own limits.
+      - method: Human iPSC-derived cardiomyocyte electrophysiology
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Field potential or action potential characteristics and arrhythmia-like
+          events in a beating syncytium, as a function of concentration.
+        informs: >-
+          Whether channel-level findings produce an integrated electrophysiological
+          effect in human cells. Arrhythmia-like events at low multiples of
+          exposure are a strong argument for in vivo work before dosing people.
+        limits: >-
+          These cells are not adult myocardium: ion-current density, structural
+          maturity and beat rate all differ, and sensitivity varies between
+          lines, batches and platforms. A negative result does not exclude a
+          liability in adult human heart, and a positive one does not establish
+          clinical risk. Absence of a drug-metabolising environment means a
+          proarrhythmic metabolite may be missed. Regulatory standing of this
+          assay class is evolving; nothing in this repo asserts it is accepted
+          as a replacement for anything.
+    animal_study_triggers:
+      - trigger: >-
+          Any arrhythmia-like event, or a margin the toxicologist judges
+          narrow, in the integrated in vitro assay.
+        study: >-
+          An in vivo cardiovascular study with electrocardiographic endpoints
+          in a species to be justified. TODO (owner): name the study.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on nonclinical evaluation of delayed ventricular
+              repolarisation and proarrhythmic potential, together with any
+              questions-and-answers or addendum document that modifies it. The
+              addendum matters here because it is what governs whether in vitro
+              and in silico data can stand in for part of the in vivo package.
+            designation: null
+            verification: needs_human_verification
+      - trigger: >-
+          Progression to first-in-human, independently of the in vitro result.
+        study: >-
+          Whatever the general nonclinical package requires before clinical
+          dosing. TODO (owner).
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on nonclinical safety studies for the conduct of
+              human clinical trials for pharmaceuticals, which sets what must
+              exist before first-in-human and when.
+            designation: null
+            verification: needs_human_verification
+
+  # =========================================================================
+  - liability_code: safety_pharm_cardiovascular
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Does the compound alter cardiovascular function — rate, conduction,
+      contractility or vascular tone — acutely at therapeutic exposure?
+    parameters_todo: >-
+      Concentrations, preparation, and acceptance criteria. TODO (owner).
+    methods:
+      - method: Off-target pharmacology review against the measured activity set
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Nothing. It is an interpretation step over Step 3 results, deciding
+          which measured off-target activities have cardiovascular
+          consequences.
+        informs: >-
+          Which functional assays are worth running, and which organ the
+          hypothesis points at.
+        limits: >-
+          This produces a hypothesis and no evidence. It inherits every gap in
+          the Step 3 query set: activities below the screening threshold, and
+          targets no one assayed, are invisible to it.
+      - method: Cardiomyocyte contractility and calcium-handling assays
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Contractile amplitude and kinetics, and calcium transient
+          characteristics, in a cardiomyocyte preparation.
+        informs: >-
+          Whether a contractility liability exists at relevant concentrations,
+          which is the part of cardiovascular safety pharmacology most
+          accessible in vitro.
+        limits: >-
+          Contractility in dissociated or immature cells is not cardiac output.
+          Nothing here addresses rate or conduction, and a negative result
+          leaves those `not_assessed`.
+      - method: Engineered heart tissue or vascular microphysiological system
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Force generation in a tissue-level construct, or vascular tone and
+          barrier function in a perfused model.
+        informs: >-
+          Whether a cell-level finding holds at tissue level, and whether
+          vascular effects are direct.
+        limits: >-
+          No in vitro system reproduces an intact circulation: there is no
+          baroreflex, no autonomic input, no renal or endocrine regulation, and
+          no systemic haemodynamics.
+    animal_study_triggers:
+      - trigger: >-
+          **Blood pressure and heart rate in an intact organism are not
+          currently addressable by any method in this entry.** This is the
+          clearest case in the catalog where a NAM-first plan sequences an
+          animal study later rather than removing it. Treat integrated
+          haemodynamic assessment as an in vivo requirement unless the owner
+          records a reviewed argument otherwise.
+        study: >-
+          An in vivo cardiovascular safety pharmacology study. TODO (owner):
+          name the study and the species justification.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH safety pharmacology core battery guidance, which defines
+              the cardiovascular, central nervous and respiratory assessments
+              expected before first-in-human and what may be deferred.
+            designation: null
+            verification: needs_human_verification
+
+  # =========================================================================
+  - liability_code: safety_pharm_cns
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Does the compound alter central nervous system function acutely at
+      therapeutic exposure, and can unbound brain concentration reach the
+      affinities measured at CNS-relevant off-targets?
+    parameters_todo: >-
+      Concentrations, and an unbound-brain-exposure estimate to compare them
+      against. The exposure estimate is the gating input and is missing.
+      TODO (owner).
+    methods:
+      - method: CNS off-target panel review and brain-exposure assessment
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Nothing directly. It sets measured receptor and channel affinities
+          against an estimate of unbound brain concentration.
+        informs: >-
+          Whether CNS-relevant binding is reachable in brain at therapeutic
+          doses. If it is not, the functional assays may not be needed.
+        limits: >-
+          Entirely dependent on an exposure estimate, and useless without a
+          cited one. Binding affinity is not functional effect and carries no
+          direction: a displacement value says engagement, not agonism or
+          antagonism.
+      - method: Neuronal network electrophysiology
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Spontaneous and evoked spiking and burst characteristics in a
+          neuronal culture, as a function of concentration.
+        informs: >-
+          Whether receptor engagement produces a functional change in network
+          activity, and whether the change is excitatory or depressant.
+        limits: >-
+          A dish of neurons has no behaviour. Seizure liability, sedation,
+          cognition, coordination and dependence are all behavioural or
+          systems-level endpoints that this cannot address, and a negative
+          result leaves every one of them `not_assessed`. Cultures lack the
+          blood-brain barrier, so applied concentration is not brain
+          concentration.
+      - method: Human iPSC-derived neural organoid or 3D neural model
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Network-level activity and viability in a three-dimensional model
+          with multiple cell types.
+        informs: >-
+          Whether a monolayer finding holds in a more organised preparation.
+        limits: >-
+          Organoids are developmentally immature, regionally variable and
+          lacking vasculature and immune cells. Variability between batches is
+          substantial. Standing for regulatory purposes is unsettled and is
+          not asserted here.
+    animal_study_triggers:
+      - trigger: >-
+          Any behavioural, seizure or dependence question, which no method
+          above reaches, or a functional in vitro signal at reachable
+          concentrations.
+        study: >-
+          An in vivo CNS safety pharmacology assessment. TODO (owner).
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH safety pharmacology core battery guidance, for the
+              central nervous system component and what it expects.
+            designation: null
+            verification: needs_human_verification
+
+  # =========================================================================
+  - liability_code: safety_pharm_respiratory
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Does the compound acutely impair ventilation at therapeutic exposure —
+      by depressing central respiratory drive, by weakening the neuromuscular
+      apparatus, or by constricting the airways?
+    parameters_todo: >-
+      Concentrations, and for the contraction assays the agonist and the
+      reference bronchodilator used to bracket the response. Also whether
+      unbound brain concentration is estimable, since the central mechanism
+      cannot be ranked without it. TODO (owner).
+    scope_note: >-
+      **This entry is acute respiratory FUNCTION, meaning ventilation: rate,
+      tidal volume, drive and airway calibre.** Injury to lung tissue from
+      repeated dosing is a different endpoint — `target_organ_toxicity` with
+      `organ_hint: lung` — with a different timescale and different methods.
+      Epithelial barrier and cytotoxicity assays, and the air-liquid-interface
+      models, live in that entry and not this one: they measure injury, not
+      ventilation, and a clean barrier result says nothing about respiratory
+      depression. Keeping these two entries apart is the main thing the
+      three-axis taxonomy bought.
+    coverage_note: >-
+      **Read the three mechanisms separately, because their NAM coverage is
+      wildly uneven.** Bronchoconstriction has methods that measure the actual
+      functional endpoint. Neuromuscular weakness has methods that measure the
+      target but not the function. Central respiratory depression — the
+      mechanism that accounts for most deaths from respiratory drug toxicity —
+      has no in vitro method here at all, only an off-target flag that it might
+      be a concern. An entry that reported a single conclusion for this
+      endpoint would hide that. Say per mechanism what was and was not
+      assessed.
+    methods:
+      - method: >-
+          Targeted off-target review for the receptor families that depress
+          ventilation
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, rewritten during review of the draft file's
+          generic "mechanism review" entry
+        measures: >-
+          Nothing. It is an interpretation step over the Step 3 activity set,
+          asking whether the compound engages the specific families through
+          which drugs impair ventilation: opioid receptors and other central
+          depressant targets for drive, nicotinic acetylcholine receptors for
+          neuromuscular transmission, and muscarinic and beta-adrenergic
+          receptors for airway tone.
+        informs: >-
+          Which of the three mechanisms is in play, and therefore which assays
+          below are worth running. **For central respiratory depression this is
+          the only method in the entry that reaches the mechanism at all**, so
+          its output is the main input to the in vivo decision rather than a
+          screening step.
+        limits: >-
+          A hypothesis and no evidence. Blind to anything the Step 3 queries
+          did not cover, including activities below the screening threshold and
+          targets nobody assayed. Binding carries no direction, so a
+          displacement value does not say whether a receptor is agonised or
+          antagonised — and for ventilation the direction is the whole
+          question: beta-2 antagonism and muscarinic agonism constrict, their
+          opposites do not. Needs an unbound brain concentration estimate to
+          mean anything for the central mechanism, and that estimate is usually
+          missing.
+      - method: Airway smooth muscle contraction assay
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, added during review. Not in the draft file,
+          which proposed only epithelial assays for this endpoint.
+        measures: >-
+          Contraction or relaxation of airway smooth muscle cells or tissue
+          strips, as a change in force or cell geometry, under agonist
+          challenge and with the test compound present.
+        informs: >-
+          Whether the compound constricts airways directly, or blocks
+          relaxation. This is the one mechanism in this entry where an in vitro
+          assay measures the functional endpoint itself rather than a proxy
+          for it.
+        limits: >-
+          Covers airway tone only, and says nothing about drive or neuromuscular
+          function. Isolated smooth muscle has no epithelium, no mucus, no
+          inflammatory cells and no neural input, so mechanisms acting through
+          any of those are missed. Most preparations are animal tissue, often
+          guinea pig or rat; such an assay reduces animal use relative to a
+          whole-animal study but is not animal-free, and species differences in
+          airway pharmacology are substantial. Human tissue from surgical
+          resection exists but availability and donor variability constrain it.
+      - method: >-
+          Nicotinic acetylcholine receptor functional assay at the
+          neuromuscular subtype
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, added during review. Not in the draft file.
+        measures: >-
+          Agonist or antagonist activity at the muscle-type nicotinic receptor,
+          as current or an equivalent functional readout.
+        informs: >-
+          Whether neuromuscular transmission is a plausible route to
+          respiratory failure, which matters disproportionately because the
+          consequence is severe and abrupt.
+        limits: >-
+          Receptor-level, not function-level. Blockade at a receptor in a cell
+          line is not diaphragm weakness: safety factor at the neuromuscular
+          junction is large, so partial receptor occupancy may have no
+          functional consequence, and the assay cannot say where the threshold
+          lies. A negative result is `no_evidence_found` at one receptor
+          subtype.
+      - method: Precision-cut lung slice airway contraction
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, added during review. Not in the draft file.
+        measures: >-
+          Luminal narrowing of small airways within an intact slice of lung
+          tissue, by imaging, under agonist challenge.
+        informs: >-
+          Whether a smooth muscle finding holds in tissue where airway,
+          epithelium, matrix and resident cells are in their native
+          arrangement. The closest in vitro approach to a functional
+          bronchoconstriction measurement.
+        limits: >-
+          Still only airway tone. A slice has no ventilation, no perfusion, no
+          chest wall and no brainstem, so it cannot report tidal volume,
+          respiratory rate or drive — the quantities the endpoint is actually
+          about. Viability limits exposure to a short window, so this is an
+          acute assay only. Commonly prepared from animal lung, with the same
+          caveat as above; human slices depend on resection tissue
+          availability. Inter-laboratory standardisation is limited and
+          regulatory standing is not asserted here.
+    animal_study_triggers:
+      - trigger: >-
+          **Central respiratory drive is not addressable by any method in this
+          entry, and it is the mechanism that matters most.** Respiratory rate,
+          tidal volume and the ventilatory response to carbon dioxide are
+          whole-organism measurements requiring an intact brainstem,
+          chemoreceptors, nerves, diaphragm and chest wall. Where the off-target
+          review flags a central depressant mechanism, or where the core battery
+          applies at all, treat the in vivo respiratory assessment as expected.
+          The methods above inform airway tone and prioritise the in vivo work;
+          they do not replace it. Any plan item implying this endpoint can be
+          cleared in vitro is wrong.
+        study: >-
+          An in vivo respiratory function study, conventionally by whole-body
+          plethysmography in a conscious animal. TODO (owner): confirm the
+          design and the species justification.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH safety pharmacology core battery guidance, for the
+              respiratory component: what must be measured, and whether any of
+              it may be satisfied by non-animal data or deferred.
+            designation: null
+            verification: needs_human_verification
+      - trigger: >-
+          A positive bronchoconstriction result in vitro, where the question
+          becomes whether the effect occurs at achievable exposure in a
+          breathing animal.
+        study: >-
+          TODO (owner): whether this is the same core-battery study or a
+          dedicated follow-up is a programme decision.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on follow-up and supplemental safety
+              pharmacology studies, where the parent core-battery document
+              describes them.
+            designation: null
+            verification: needs_human_verification
+
+  # =========================================================================
+  - liability_code: genotoxicity
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Is the compound, or a metabolite of it, mutagenic or clastogenic; and if
+      an impurity is the concern, is it controlled below a relevant threshold?
+    parameters_todo: >-
+      Strains and cell lines, metabolic activation conditions, concentration
+      range and top-concentration justification, scoring criteria, and the
+      positive controls. All TODO (owner), and all consequential — a
+      genotoxicity result is only interpretable against the protocol that
+      produced it.
+    methods:
+      - method: Complementary (Q)SAR mutagenicity prediction
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Predicted bacterial mutagenicity from structure, conventionally from
+          two methodologically independent models.
+        informs: >-
+          For an impurity, this is the assessment route that may avoid testing
+          altogether. For a drug substance it is triage.
+        limits: >-
+          Prediction is not a result. Its standing differs sharply by context:
+          it carries real weight for impurity control and little for a drug
+          substance, where the testing battery is expected regardless. A
+          negative prediction never substitutes for the battery on the
+          substance itself.
+      - method: Bacterial reverse mutation assay
+        tier: biochemical
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: Reverse mutation frequency in bacterial strains, with and
+          without exogenous metabolic activation.
+        informs: >-
+          Point-mutation potential. A clear positive usually ends development
+          of the molecule for most indications. It also redirects the
+          carcinogenicity endpoint rather than feeding into it: see the
+          `carcinogenicity` entry, where a genotoxic positive generally removes
+          the need for a long-term bioassay instead of triggering one. Keep the
+          two entries consistent if either is edited.
+        limits: >-
+          Bacteria are not human cells: no mammalian DNA repair, chromatin or
+          cell cycle. The assay does not detect clastogenicity or aneuploidy,
+          which is why it is never run alone. Exogenous activation is an
+          approximation of mammalian metabolism and will miss metabolites it
+          does not generate. A negative result is `no_evidence_found` for
+          point mutation in bacteria, and nothing wider.
+      - method: In vitro micronucleus assay
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Frequency of micronucleated cells in a mammalian cell population,
+          indicating chromosome breakage or loss.
+        informs: >-
+          Clastogenic and aneugenic potential, which complements the bacterial
+          assay. Together these two cover the conventional in vitro battery.
+        limits: >-
+          Does not distinguish breakage from loss without additional work, and
+          in vitro positives at high concentration or high cytotoxicity are
+          frequently not biologically relevant — a judgement the assay itself
+          cannot make. Negative results in vitro do not close the question
+          where the in vivo battery is still expected.
+      - method: Reconstructed tissue genotoxicity model
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Genotoxicity endpoints in a three-dimensional tissue model with more
+          representative metabolism and exposure.
+        informs: >-
+          Follow-up on an in vitro positive judged likely irrelevant, by
+          testing under more physiological conditions.
+        limits: >-
+          A follow-up tool, not a battery member. Using it to override a
+          positive requires an argument the model cannot supply, and its
+          regulatory standing is not asserted here.
+    animal_study_triggers:
+      - trigger: >-
+          A positive in vitro result requiring follow-up, or progression to a
+          stage where the expected battery includes an in vivo component. The
+          conventional battery is not an all-in-vitro package; assume an in
+          vivo element is expected unless the owner has confirmed otherwise
+          for this programme.
+        study: >-
+          An in vivo genotoxicity assay, typically assessing a second tissue
+          and endpoint. TODO (owner).
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on genotoxicity testing and data interpretation
+              for pharmaceuticals, which defines the standard battery and the
+              follow-up options for an in vitro positive.
+            designation: null
+            verification: needs_human_verification
+          - guideline_id: null
+            document_needed: >-
+              The OECD test guidelines for the individual assays named above.
+              Each assay has its own numbered guideline; look up each one
+              separately rather than citing a range.
+            designation: null
+            verification: needs_human_verification
+          - guideline_id: null
+            document_needed: >-
+              For an impurity rather than the drug substance, the ICH guidance
+              on assessment and control of DNA-reactive mutagenic impurities,
+              which is where the (Q)SAR route and the thresholds live.
+            designation: null
+            verification: needs_human_verification
+
+  # =========================================================================
+  - liability_code: photosafety
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Does the compound absorb light in the relevant range, and if so does it
+      generate a light-dependent toxic effect in skin or eye at achievable
+      tissue concentrations?
+    parameters_todo: >-
+      Irradiation dose and spectrum, concentrations, and the molar extinction
+      threshold that decides whether testing is needed at all. The threshold
+      is the gating decision and must come from the guideline, not from here.
+      TODO (owner).
+    methods:
+      - method: Ultraviolet and visible absorption screen
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, carried over from the draft review file.
+          Measured absorption is physical chemistry rather than modelling;
+          tier assignment is a candidate too. TODO (owner).
+        measures: >-
+          Molar extinction coefficient across the relevant wavelength range.
+        informs: >-
+          The gating decision for the whole endpoint. Below a threshold set by
+          guideline, no further photosafety testing is generally indicated.
+        limits: >-
+          Absorption is necessary but not sufficient for phototoxicity, so a
+          positive screen is not a finding. The threshold is a regulatory
+          convention and not a biological boundary, and the compound must
+          actually distribute to light-exposed tissue for any of it to matter.
+      - method: In vitro phototoxicity assay in a fibroblast line
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Cytotoxicity with and without irradiation, expressed as a ratio or
+          shift between the two conditions.
+        informs: >-
+          Whether absorbed light produces cellular damage. This is the standard
+          first functional test for the endpoint.
+        limits: >-
+          A monolayer has no stratum corneum, so it does not model dermal
+          penetration and tends to overpredict. It addresses phototoxicity
+          only — not photoallergy, photogenotoxicity or ocular phototoxicity,
+          each of which is a separate question and stays `not_assessed`.
+      - method: Reconstructed human epidermis phototoxicity assay
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Viability and inflammatory mediators in a stratified epidermal model
+          after irradiation.
+        informs: >-
+          Whether a monolayer positive survives a barrier being present. This
+          is the usual way an over-predictive result is put in context.
+        limits: >-
+          Models epidermis, not a systemically dosed human: no dermal
+          vasculature, no immune component, no systemic distribution to the
+          skin. Says nothing about the eye.
+    animal_study_triggers:
+      - trigger: >-
+          A positive in vitro result that is not resolved by the tissue model,
+          or a concern about ocular phototoxicity, which the methods above do
+          not address.
+        study: >-
+          An in vivo photosafety assessment, or a clinical photosafety
+          evaluation. TODO (owner): the choice between these is a programme
+          decision.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH photosafety evaluation guidance, which sets the
+              absorption threshold that gates testing and describes the
+              acceptable assessment strategies.
+            designation: null
+            verification: needs_human_verification
+          - guideline_id: null
+            document_needed: >-
+              The OECD test guideline for the in vitro phototoxicity assay
+              named above.
+            designation: null
+            verification: needs_human_verification
+
+  # =========================================================================
+  # target_organ_toxicity. One generic entry, then organ-specific blocks.
+  # `organ_hint` is a plain organ word and never a MedDRA SOC term.
+  # =========================================================================
+  - liability_code: target_organ_toxicity
+    organ_hint: null
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Three questions, in order, and only the first two are approachable here.
+      Which organ is at risk at all? Is the compound reaching it, at what free
+      concentration relative to expected clinical exposure? And does repeated
+      exposure injure it, by what mechanism, with what no-observed-adverse-
+      effect level?
+    parameters_todo: >-
+      Exposure duration is the field that matters most and is hardest to get
+      right: the liability arises from repeated dosing and most in vitro
+      systems are acute. Also the free-concentration comparator the margin is
+      built against, the concentrations tested, and the injury markers that
+      count as a positive. TODO (owner).
+    applies_when: >-
+      Use this entry when no organ-specific block below fits. A plan item for
+      `target_organ_toxicity` must still carry the `soc` from the dossier,
+      because the taxonomy sets `soc_hint: required` for this endpoint.
+    coverage_note: >-
+      This endpoint differs from every other one in the catalog in a way that
+      changes how it must be planned: the question is not given. For cardiac
+      electrophysiology or genotoxicity the assay is known before the compound
+      is. Here the organ has to be derived first, and an assay run in the wrong
+      tissue answers nothing however well it is performed. The three questions
+      in `decision_question` have very different coverage. Which organ is at
+      risk is derivable from evidence the workflow has already gathered, at no
+      extra cost. Whether the organ is reached is measurable, and is often
+      dispositive, because a compound that does not accumulate where the injury
+      is reported needs a different mechanism or a different organ. Whether
+      repeated exposure injures it is not reachable by any method here, and no
+      method here yields a no-observed-adverse-effect level. A plan item for
+      this endpoint must say which of the three it is answering, or a reader
+      will take an exposure answer for a hazard answer.
+    methods:
+      - method: Organ selection from target expression, off-target profile and
+          class signals
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: >-
+          proposed here rather than in the draft file; reads output the
+          workflow already produces at Steps 2 and 3
+        measures: >-
+          Nothing new. An interpretation of records already retrieved: tissue
+          expression of the primary target, the organs implicated by the
+          off-target hits, and the organs named in class labels and
+          pharmacovigilance signals.
+        informs: >-
+          Which organ block to plan against, and therefore which tissue every
+          downstream assay should use. A convergent answer across the three
+          sources raises confidence in the organ; a divergent one is itself the
+          finding, and should be reported rather than resolved by picking the
+          most plausible organ.
+        limits: >-
+          This is a hypothesis about where to look, and not evidence that the
+          organ is injured. It inherits every limit of the sources it reads:
+          transcript expression is not protein, an off-target binding hit is
+          not a functional effect, and a pharmacovigilance signal is not
+          incidence. Its failure mode is silent — it cannot tell you about an
+          organ that none of the three sources implicated, so an organ absent
+          from this step is `not_assessed` and never `evidence_against_risk`.
+      - method: Structural alert and reactive-metabolite review
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: Nothing. A structural assessment.
+        informs: >-
+          Whether a bioactivation mechanism is plausible, which changes which
+          assays are worth running and whether metabolic competence is
+          essential in them.
+        limits: >-
+          Alerts are associations with chemical classes, not predictions about
+          this molecule, and absence of an alert is not reassurance.
+      - method: Free-concentration determination and tissue accumulation
+          assessment
+        tier: biochemical
+        review_status: candidate_unreviewed
+        provenance: >-
+          proposed here rather than in the draft file; added because every
+          other method in this entry reports a concentration and none
+          establishes what to compare it against
+        measures: >-
+          Plasma protein binding and the resulting free fraction, and where an
+          accumulation mechanism is suspected, partitioning into the tissue or
+          into a subcellular compartment such as the lysosome.
+        informs: >-
+          The denominator of every margin this entry reports. A cytotoxic
+          concentration is uninterpretable without it, and the same nominal
+          value can be reassuring or alarming depending on the free fraction.
+          Where accumulation is the suspected mechanism, this also informs
+          whether the organ is reached at all, which can close the question
+          before any injury assay is run.
+        limits: >-
+          Exposure is not toxicity. A compound that reaches an organ at high
+          concentration is not thereby shown to injure it, and this method
+          supports no claim about injury. Nor is the converse safe: low
+          measured accumulation does not establish that the organ is spared,
+          because a sensitive mechanism can operate at a low concentration and
+          because in vitro partitioning is a poor guide to tissue
+          concentrations over months of dosing. Binding in a test system is not
+          binding in patients, and protein binding is the kind of measurement
+          whose free fraction is both hard to measure accurately at the low end
+          and highly consequential there.
+      - method: Organ-relevant cell viability and mechanistic panel
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Viability plus mechanism-specific readouts such as mitochondrial
+          function, oxidative stress or transporter inhibition, in cells of the
+          organ in question.
+        informs: >-
+          A concentration at which direct cellular injury occurs, for
+          comparison against the free clinical concentration. Read as a margin
+          rather than as a hazard call, which is what this assay can actually
+          support: a cytotoxic concentration orders of magnitude above free
+          exposure argues that direct intrinsic cytotoxicity is not the
+          mechanism of a reported finding, and a cytotoxic concentration near
+          free exposure is a flag whatever the exposure duration. It also
+          separates which of the tested mechanisms is engaged.
+        limits: >-
+          **An acute assay is a poor model of a chronic liability**, so it is
+          read for margin and mechanism and not for hazard identification. Most
+          organ toxicity that reaches a label arises from weeks to years of
+          dosing, and a 24-to-72-hour exposure can miss it entirely:
+          accumulation, adaptation, repeated-injury-and-repair cycles and
+          phospholipidosis are all invisible on that timescale. A negative
+          result is `no_evidence_found` for acute direct injury in one cell
+          type at the concentrations tested, which is much narrower than the
+          liability. Monocultures also exclude immune-mediated and vascular
+          mechanisms, and a wide margin here is not reassurance about a
+          mechanism the panel does not contain.
+      - method: Organ microphysiological system or 3D model
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Injury, function and mechanistic markers in a multi-cell-type model,
+          optionally perfused and maintained for extended exposure.
+        informs: >-
+          Whether injury appears under longer or repeated exposure, and whether
+          non-parenchymal cells change the picture.
+        limits: >-
+          Longer than a monolayer assay but still far shorter than the clinical
+          exposure that produced the liability. No systemic context: no
+          circulating immune system, no inter-organ metabolism unless
+          explicitly engineered. Inter-laboratory reproducibility and
+          regulatory standing are both unsettled and are not asserted here.
+    animal_study_triggers:
+      - trigger: >-
+          Repeated-dose systemic toxicity with histopathology across organs is
+          what defines a target-organ finding and sets a no-observed-adverse-
+          effect level. **No method above produces either.** Where this
+          liability matters, assume a repeated-dose in vivo study is expected,
+          and treat the NAMs as mechanism and prioritisation tools that
+          sharpen it rather than replace it. This trigger is deliberately
+          unconditional, unlike those in other entries: writing it as
+          conditional would imply a result that could switch it off, and no
+          method here produces one.
+        study: >-
+          A repeated-dose toxicity study of appropriate duration in a
+          justified species. TODO (owner): duration and species are programme
+          decisions.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on nonclinical safety studies for the conduct of
+              human clinical trials, which sets repeated-dose study duration
+              against intended clinical trial duration.
+            designation: null
+            verification: needs_human_verification
+
+  # -------------------------------------------------------------------------
+  - liability_code: target_organ_toxicity
+    organ_hint: liver
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Three questions with different answers. Does the compound inhibit
+      bile-acid transport, in a way consistent with cholestatic injury? Does it
+      injure hepatocytes directly on repeated exposure, and is a reactive
+      metabolite or a mitochondrial effect implicated? And is it liable to
+      cause the rare, host-dependent, immune-mediated form of liver injury?
+    parameters_todo: >-
+      Exposure duration and whether dosing is repeated, concentrations relative
+      to the free systemic concentration and to expected hepatic exposure, and
+      the marker set. TODO (owner).
+    coverage_note: >-
+      The three questions above are unevenly covered and must not be reported
+      as one status. Bile-acid transport inhibition is the best-covered
+      mechanism in this entry and has a reasonably direct in vitro readout.
+      Direct intrinsic hepatocellular injury is partly covered, for the
+      mechanisms the panel contains and at the exposure duration used.
+      Idiosyncratic liver injury is **not covered at all** — it is the
+      immune-mediated, rare, host-dependent form that accounts for much of the
+      clinical burden and for most withdrawals, and nothing in this entry
+      addresses it. A clean result across every method here is compatible with
+      a compound that goes on to cause idiosyncratic injury, so a plan item
+      must name which of the three it is answering and a memo must leave the
+      third `not_assessed`.
+    methods:
+      - method: Reactive-metabolite and structural-alert review
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: Nothing. Structural assessment.
+        informs: >-
+          Whether bioactivation is plausible and metabolic competence is
+          essential in the downstream assays.
+        limits: Association, not prediction. No alert is not reassurance.
+      - method: Hepatocyte viability with mitochondrial and bile-acid-transport
+          readouts
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Hepatocyte viability, mitochondrial respiration or membrane
+          potential, and inhibition of bile-acid efflux transport.
+        informs: >-
+          Which of the common mechanisms of drug-induced liver injury are
+          engaged, and at what concentration relative to free systemic and
+          expected hepatic exposure. The transport readout is the one most
+          directly tied to a clinical pattern, cholestasis.
+        limits: >-
+          Covers the mechanisms it measures and no others, at the exposure
+          duration used. It cannot address idiosyncratic liver injury at all
+          (see `coverage_note`). A clean result is `no_evidence_found` for
+          direct intrinsic toxicity by the tested mechanisms. Cultured
+          hepatocytes also lose metabolic competence over time, so a long
+          exposure in a poorly maintained system under-reports
+          metabolite-driven injury — meaning a longer exposure is not
+          automatically a better experiment here. Transporter inhibition in
+          isolation is a mechanism and not an outcome; whether it produces
+          cholestasis depends on the margin and on the patient.
+      - method: Three-dimensional hepatic spheroid or liver microphysiological
+          system
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Injury and function markers under repeated or extended dosing, in a
+          model retaining metabolic competence, optionally with non-parenchymal
+          cells.
+        informs: >-
+          Whether injury emerges with repeated exposure rather than a single
+          acute challenge — the closest in vitro approach to the clinical
+          exposure pattern.
+        limits: >-
+          Weeks at best against months or years of clinical dosing. Immune
+          involvement is absent unless specifically engineered, so the
+          idiosyncratic question stays out of reach. Standing is unsettled and
+          is not asserted here. Liver is the one organ in this entry set where
+          sets of reference compounds with known clinical outcomes are
+          conventionally used to characterise an assay, which makes it the one
+          place a reviewer can ask how a specific platform performed rather
+          than reasoning from first principles — but that is a question for the
+          owner to answer from a record, not a claim this file makes, and no
+          performance figure appears anywhere in this catalog.
+    animal_study_triggers:
+      - trigger: >-
+          A repeated-dose study with liver histopathology and clinical
+          chemistry remains the reference for this liability; the assays above
+          inform mechanism and prioritisation.
+        study: Repeated-dose toxicity study. TODO (owner).
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on nonclinical safety studies for the conduct of
+              human clinical trials.
+            designation: null
+            verification: needs_human_verification
+
+  # -------------------------------------------------------------------------
+  - liability_code: target_organ_toxicity
+    organ_hint: lung
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Does repeated systemic exposure cause pulmonary injury — phospholipid
+      accumulation, epithelial injury, interstitial fibrosis or
+      inflammation — as distinct from any acute effect on respiratory
+      function?
+    parameters_todo: >-
+      Exposure duration and route, concentrations relative to expected lung
+      tissue exposure rather than to plasma, and injury and fibrosis markers.
+      TODO (owner).
+    scope_note: >-
+      This block exists because the three-axis taxonomy separates chronic lung
+      injury from acute respiratory function. Do not merge it with
+      `safety_pharm_respiratory`: different endpoint, different timescale,
+      different methods. Keeping these apart is the main thing the taxonomy
+      split bought.
+    coverage_note: >-
+      Coverage falls away sharply across the mechanisms in the decision
+      question, and a single status would mislead. Phospholipid accumulation by
+      a cationic amphiphilic compound is the best-covered mechanism here: it
+      has a direct cellular readout, and it is the mechanism most often behind
+      a drug that concentrates in lung tissue. Acute epithelial and macrophage
+      injury is partly covered. Interstitial fibrotic remodelling is barely
+      covered, because it needs fibroblast and immune participation sustained
+      over a timescale no model here reaches. Immune-mediated pneumonitis is
+      **not covered at all**. Note also that plasma concentration is the wrong
+      comparator for this organ when accumulation is the mechanism, since the
+      whole point of the mechanism is that lung tissue concentration greatly
+      exceeds it.
+    methods:
+      - method: Mechanism review for pulmonary accumulation and injury
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: candidate method family, proposed here rather than in the draft file
+        measures: Nothing. An interpretation step.
+        informs: >-
+          Whether physicochemical properties — in particular the cationic
+          amphiphilic character that drives lysosomal trapping and
+          phospholipidosis — suggest lung accumulation, which is a common
+          precondition for this liability, and which injury mechanism to look
+          for.
+        limits: >-
+          Hypothesis only. A compound can injure the lung without accumulating
+          in it, so a negative read here does not remove the endpoint.
+      - method: Alveolar epithelial and macrophage injury assays
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, proposed here rather than in the draft file
+        measures: >-
+          Viability, inflammatory mediator release, and intracellular
+          phospholipid accumulation in alveolar epithelial cells and
+          macrophages.
+        informs: >-
+          Whether the compound injures the cell types implicated in
+          interstitial and alveolar findings, and whether phospholipid
+          accumulation occurs. The accumulation readout is the most
+          interpretable result in this entry, because it reports the mechanism
+          rather than a downstream consequence of it.
+        limits: >-
+          Acute monoculture against a liability that takes months to appear
+          clinically. No fibrotic remodelling, which requires fibroblast and
+          immune participation over time, and no immune-mediated pneumonitis.
+          Phospholipid accumulation is also a mechanism and not an injury:
+          it occurs with compounds that never produce a clinical lung finding,
+          so a positive is a flag to pursue and not a finding to report as
+          toxicity.
+      - method: Air-liquid-interface alveolar model or lung-on-chip with
+          extended dosing
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Barrier integrity, injury markers and early remodelling endpoints
+          under repeated exposure.
+        informs: >-
+          Whether injury accumulates with repeated dosing in a differentiated
+          multi-cell-type preparation.
+        limits: >-
+          Does not reproduce established fibrosis, and has no circulating
+          immune compartment. Timescale still far short of clinical. Note the
+          route mismatch: these models are built for inhaled exposure at an
+          air-liquid interface, and the liability here is systemic dosing, so
+          the owner must decide how the compound is applied and record that
+          the applied concentration represents a tissue concentration and not
+          an inhaled dose.
+    animal_study_triggers:
+      - trigger: >-
+          Interstitial and fibrotic pulmonary findings are histopathological
+          diagnoses from repeated-dose studies. No method above delivers one.
+        study: >-
+          Repeated-dose toxicity study with lung histopathology. TODO (owner).
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on nonclinical safety studies for the conduct of
+              human clinical trials.
+            designation: null
+            verification: needs_human_verification
+
+  # -------------------------------------------------------------------------
+  - liability_code: target_organ_toxicity
+    organ_hint: eye
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Does a systemically dosed compound accumulate in or injure ocular
+      tissue — cornea, lens, retina or optic nerve — on repeated exposure?
+    parameters_todo: >-
+      Exposure duration, concentrations relative to expected ocular tissue
+      exposure, the route by which the compound is applied in the model, and
+      the tissue-specific endpoints. TODO (owner).
+    scope_note: >-
+      This block is for ocular findings from systemic dosing. Ocular
+      irritation from direct contact — a topical ophthalmic formulation, or
+      accidental exposure — is a different question with a different and
+      better-developed non-animal route, and it is the question most
+      off-the-shelf ocular models were built for. Where a method below was
+      designed for contact exposure, its entry says so. Light-dependent ocular
+      findings belong to `photosafety`.
+    coverage_note: >-
+      Coverage differs by tissue, and the clinically important findings are the
+      least covered. Retinal pigment epithelial accumulation and injury is the
+      best-covered question, at cell level. Corneal deposition from systemic
+      exposure is poorly covered, because the available corneal models were
+      built to answer a contact-irritation question and deposition over months
+      is not what they measure. Lens opacity is not covered. Optic neuropathy
+      is **not covered at all** — it is an axonal and neuronal process, and no
+      method here contains an optic nerve. A plan item must name the tissue,
+      because the endpoint reads as one liability and behaves as four.
+    methods:
+      - method: Review for ocular distribution and amphiphilic accumulation
+          mechanisms
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: Nothing.
+        informs: >-
+          Whether ocular accumulation is plausible, by what route the compound
+          would reach the tissue, and which tissue to prioritise.
+        limits: >-
+          Hypothesis only. Where the mechanism is light-dependent, the relevant
+          endpoint is `photosafety` and not this one.
+      - method: Corneal and retinal cell assays
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, carried over from the draft review file
+        measures: >-
+          Viability and function in corneal epithelial and retinal pigment
+          epithelial cells, with intracellular accumulation where relevant.
+        informs: >-
+          Whether direct injury or accumulation occurs in the implicated
+          tissue. The retinal pigment epithelial accumulation readout is the
+          most defensible result in this entry, because that cell type is both
+          where amphiphilic compounds concentrate and where the clinical
+          finding is reported.
+        limits: >-
+          No tissue architecture and no clearance. Optic neuropathy in
+          particular is a neuronal and axonal process that these cells do not
+          represent, so a clean result leaves it `not_assessed`.
+      - method: Reconstructed cornea or retinal organoid
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, carried over from the draft review file;
+          the reconstructed cornea half is flagged as the candidate in this
+          entry most likely to be rejected
+        measures: >-
+          Barrier and viability endpoints in a stratified corneal model, or
+          layered structure and function in a retinal organoid.
+        informs: >-
+          For the retinal organoid, whether cell-level findings hold in an
+          organised tissue. For the reconstructed cornea, only what happens
+          when the compound contacts the corneal surface.
+        limits: >-
+          **The reconstructed cornea answers a contact question, and this entry
+          is about systemic dosing.** These models were developed to replace
+          an in vivo eye irritation test, so applying a compound to the surface
+          and reading barrier loss does not model a systemically dosed drug
+          depositing in the cornea over months. It belongs here only where the
+          compound is argued to reach the cornea by contact, for example in
+          tear film, and the owner should record that argument or reject the
+          method. Retinal organoids are immature and variable; neither model
+          has vasculature or an optic nerve. Deposits that take years to form
+          clinically are out of reach.
+    animal_study_triggers:
+      - trigger: >-
+          Ophthalmic examination and ocular histopathology in a repeated-dose
+          study remain the reference. Optic nerve findings are not accessible
+          by any method above.
+        study: >-
+          Repeated-dose toxicity study with ophthalmic assessment. TODO
+          (owner).
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on nonclinical safety studies for the conduct of
+              human clinical trials.
+            designation: null
+            verification: needs_human_verification
+
+  # -------------------------------------------------------------------------
+  - liability_code: target_organ_toxicity
+    organ_hint: skin
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Two questions that share a label section and almost nothing else. On
+      direct dermal contact, does the compound irritate or sensitise skin? And
+      on repeated systemic exposure, does it cause cutaneous findings —
+      pigmentary or depositional change, rash, or a severe cutaneous adverse
+      reaction?
+    parameters_todo: >-
+      Which of the two questions is at issue, and therefore the route of
+      application. For sensitisation, which key events are covered and how they
+      are combined into a conclusion. Exposure duration and concentrations.
+      TODO (owner).
+    scope_note: >-
+      Light-dependent findings belong to `photosafety`, not here. This block is
+      for the light-independent half of a label section that often covers
+      both.
+    coverage_note: >-
+      Route of exposure splits this entry, and conflating the halves is the
+      most likely way to misuse it. The dermal contact question has the
+      best-developed non-animal route of any endpoint in this catalog: the
+      sensitisation key-event assays and the defined approaches that combine
+      them. It is the right question for a topical product, and for
+      occupational or manufacturing exposure. The systemic question is
+      **essentially uncovered**. Cutaneous findings from a systemically dosed
+      small molecule are pigmentary or depositional change over months, rash,
+      and the rare severe reactions, which are immune-mediated and
+      host-dependent; no method here addresses any of them. So the well-covered
+      half of this entry is usually not the half a systemically dosed compound
+      needs, and a plan item that cites the sensitisation route for a systemic
+      liability has answered a different question. A plan item must name the
+      route.
+    methods:
+      - method: Structural alert review for sensitisation and protein
+          reactivity
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: candidate method family, proposed here rather than in the draft file
+        measures: Nothing.
+        informs: >-
+          Whether a protein-reactivity mechanism is plausible, which determines
+          whether the sensitisation assays are worth running.
+        limits: >-
+          Association only. Relevant to the contact question; says nothing
+          about systemic cutaneous findings.
+      - method: Key-event assays for skin sensitisation
+        tier: biochemical
+        review_status: candidate_unreviewed
+        provenance: candidate method family, proposed here rather than in the draft file
+        measures: >-
+          Individual mechanistic steps: peptide reactivity, keratinocyte stress
+          response, dendritic cell activation.
+        informs: >-
+          Sensitisation hazard on dermal contact, by combining several assays
+          rather than relying on one. This endpoint has an unusually
+          well-developed non-animal route.
+        limits: >-
+          Each assay covers one key event, and no single one is a conclusion:
+          the combination and the way it is combined carry the inference, and
+          that defined approach is itself the thing needing review. Hazard, not
+          potency, unless the approach is designed for potency. Says nothing
+          about irritation or pigmentary change, and nothing about any
+          cutaneous finding arising from systemic exposure — including the
+          severe immune-mediated reactions, which are a different mechanism
+          from contact sensitisation and are not predicted by these assays.
+      - method: Reconstructed human epidermis irritation model
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: candidate method family, proposed here rather than in the draft file
+        measures: >-
+          Viability and inflammatory mediators in a stratified epidermal model
+          after exposure.
+        informs: Irritation potential on direct contact.
+        limits: >-
+          Topical contact is not systemic dosing. Pigmentary changes from
+          long-term systemic exposure — the drug or a metabolite depositing in
+          the dermis over months — are not modelled by anything here, and
+          stay `not_assessed`.
+    animal_study_triggers:
+      - trigger: >-
+          Pigmentary and deposition findings from chronic systemic exposure are
+          not addressable in vitro, and neither are the severe immune-mediated
+          cutaneous reactions.
+        study: >-
+          TODO (owner): depends which finding is at issue, and the answer
+          differs between sensitisation and deposition.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on nonclinical safety studies for the conduct of
+              human clinical trials.
+            designation: null
+            verification: needs_human_verification
+      - trigger: >-
+          For the dermal contact question, sensitisation has a more developed
+          non-animal route than most endpoints, which is a reason to check the
+          current position rather than assume either answer.
+        study: >-
+          TODO (owner): whether an in vivo sensitisation study is expected at
+          all depends on the current standing of the defined approach, which
+          this file does not assert.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The OECD test guidelines for the skin sensitisation key-event
+              assays, and the guidance on defined approaches that combine them.
+            designation: null
+            verification: needs_human_verification
+
+  # =========================================================================
+  - liability_code: carcinogenicity
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Three questions, and they must not be merged: is a carcinogenicity
+      assessment required for this programme at all; if so is there a hazard;
+      and if a rodent tumour finding exists, does its mechanism operate in
+      humans?
+    parameters_todo: >-
+      Mostly not assay parameters. What this entry needs is the intended
+      duration of clinical use, the indication and the patient population,
+      because those decide question one — and for the human-relevance argument,
+      the specific mechanistic hypothesis and the endpoints that would test it.
+      Study durations and designs are guideline-defined and belong in
+      guidelines.md, not here. TODO (owner).
+    coverage_note: >-
+      **The three questions have completely different answers, and merging them
+      is how a dossier ends up overstating what NAMs can do here.**
+
+      (1) Whether an assessment is needed is a documentary judgement about
+      duration of use, indication and population. No assay. Often dispositive,
+      and by far the cheapest step — which is why it goes first.
+
+      (2) Whether a carcinogenic hazard exists is **not addressable in vitro for
+      pharmaceuticals.** The genotoxicity battery splits the route rather than
+      answering it.
+
+      (3) Whether a rodent tumour finding is relevant to humans **is genuinely
+      addressable by mechanistic in vitro work**, and this is where NAMs earn
+      their place in this endpoint. It is relevance assessment, not hazard
+      identification.
+
+      A plan item here states which of the three it addresses. One that answers
+      (3) and is read as answering (2) is the specific failure to avoid.
+    methods:
+      - method: >-
+          Determination of whether a carcinogenicity assessment is required for
+          this programme
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate step, added during review. Absent from the first skeleton,
+          which went straight to hazard and missed the upstream question.
+        measures: >-
+          Nothing. It is a documentary assessment against the applicable
+          guidance of the intended duration of clinical use, the indication and
+          the patient population.
+        informs: >-
+          Whether anything else in this entry applies. For short-duration use,
+          and for some indications and populations, a carcinogenicity
+          assessment is not expected at all — so this step can close the
+          endpoint, and it is the only step here that can. Doing it first
+          avoids proposing work that is not required.
+        limits: >-
+          A conclusion about what is required, not about the molecule. It
+          establishes nothing about carcinogenic potential: "not required" is
+          emphatically not "not carcinogenic", and a memo must not let the two
+          read alike. The criteria are regulatory and regional and may differ
+          between markets, so the answer is a reading of guidance rather than a
+          scientific finding, and it is only as current as the document
+          consulted.
+      - method: Genotoxicity battery result, used to split the route
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, carried over from the first skeleton and
+          corrected during review; the asymmetry below was missing.
+        measures: >-
+          Nothing new. It reads the genotoxicity entry's results to separate a
+          genotoxic from a non-genotoxic hypothesis.
+        informs: >-
+          Which route the programme is on, and the two are not symmetric. **A
+          clear genotoxic positive generally removes the need for a long-term
+          bioassay rather than triggering one**: the compound is treated as a
+          presumptive carcinogen and the decision moves to whether it can be
+          developed at all, and for which indication. A clean battery leaves
+          the non-genotoxic question wide open and is the case where the
+          bioassay or a weight-of-evidence argument is actually needed.
+        limits: >-
+          A clean genotoxicity battery does not exclude carcinogenicity.
+          Non-genotoxic mechanisms — hormonal perturbation, sustained
+          proliferation, immunosuppression, chronic tissue injury — are not
+          detected by it at all, and are the mechanisms behind much of the
+          rodent tumour data that reaches labels. Treating a clean battery as
+          reassurance about cancer is a hard rule 2 failure with real
+          consequences.
+      - method: >-
+          Mechanistic assays for the specific hypothesised non-genotoxic
+          pathway
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, carried over from the first skeleton and
+          expanded during review
+        measures: >-
+          Whatever the hypothesis requires, which means this is a method family
+          and not a method. The canonical case is a rodent thyroid tumour
+          finding, where the relevant work concerns thyroid hormone
+          homeostasis and its perturbation — including hepatic enzyme
+          induction that accelerates hormone clearance, and the resulting
+          sustained thyroid stimulation — rather than any generic cancer
+          endpoint. Rodents are considerably more sensitive to that mechanism
+          than humans, which is why the argument is worth making.
+        informs: >-
+          Whether a rodent finding arises by a mechanism that operates in
+          humans at relevant exposure. This is usually the actual question a
+          toxicologist faces, and the one place in this endpoint where in vitro
+          work carries real weight. A well-supported rodent-specific mechanism
+          can change how a finding is labelled and discussed.
+        limits: >-
+          Only tests the hypothesis you had. Evidence that a rodent-specific
+          mechanism operates is **not** evidence that no human-relevant
+          mechanism also does, and the two are not mutually exclusive. The
+          argument is a weight-of-evidence case assembled by a person, not a
+          result an assay returns, and its acceptance is a regulatory judgement
+          this skill does not make. Nothing here identifies a hazard; it only
+          contextualises one already found in vivo.
+      - method: In vitro cell transformation assay
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, added during review for completeness, with
+          the caveat below. A reviewer may reasonably delete it.
+        measures: >-
+          Morphological transformation of cultured cells into colonies with
+          altered growth behaviour, as a surrogate for a step in
+          carcinogenesis.
+        informs: >-
+          Potentially, non-genotoxic carcinogenic potential — the gap the
+          genotoxicity battery leaves.
+        limits: >-
+          **Its established use is in chemicals assessment rather than
+          pharmaceutical development, and it is not part of any standard
+          pharmaceutical package.** Morphological transformation is a surrogate
+          for a process, not the process. Scoring is subjective and
+          reproducibility across laboratories has been a persistent criticism.
+          Included here so a reviewer decides deliberately rather than by
+          omission; this repo asserts nothing about its standing.
+    animal_study_triggers:
+      - trigger: >-
+          **Carcinogenicity hazard identification is not a NAM-first endpoint
+          today, and this entry does not pretend otherwise.** Where an
+          assessment is required and the compound is not a presumptive
+          genotoxic carcinogen, the expectation is a long-term rodent bioassay,
+          a shorter study in a transgenic model, or a weight-of-evidence
+          argument — and that argument is built largely on in vivo data,
+          principally chronic repeated-dose histopathology, together with
+          pharmacology and mechanistic reasoning. **The weight-of-evidence
+          route means fewer and shorter animal studies, not none**, and it is
+          the thing in this endpoint most likely to be misread as NAMs having
+          replaced the bioassay. No method above constitutes an assessment.
+        study: >-
+          TODO (owner): which of the long-term study, the transgenic-model
+          study or the weight-of-evidence route applies, and the study design,
+          are specialist decisions that depend on the programme.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on the need for carcinogenicity studies of
+              pharmaceuticals, which governs question one above — whether an
+              assessment is required at all, by duration of use, indication
+              and population.
+            designation: null
+            verification: needs_human_verification
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on testing for carcinogenicity of
+              pharmaceuticals, together with its addendum describing the
+              weight-of-evidence approach to deciding whether a long-term rat
+              study adds value. The addendum is the live document for this
+              decision and is easy to miss by citing only the parent guideline.
+            designation: null
+            verification: needs_human_verification
+      - trigger: >-
+          A rodent tumour finding already exists and the question is human
+          relevance. The mechanistic work above supports the argument but does
+          not settle it; the chronic in vivo data it is argued against is
+          already in hand by definition.
+        study: >-
+          Not necessarily a new study. TODO (owner): whether additional
+          mechanistic in vivo work strengthens the case is a judgement about
+          the specific hypothesis.
+        guideline_refs: []
+
+  # =========================================================================
+  - liability_code: reproductive_developmental
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Read by life stage, because the stages are assessed by different studies
+      and answered by different evidence: does the compound impair fertility or
+      early embryonic development; does it harm the embryo or fetus during
+      organogenesis; and does it affect parturition, lactation or the
+      development of offspring after birth?
+    parameters_todo: >-
+      The intended clinical population is the first thing needed and is not an
+      assay parameter: whether women of childbearing potential are to be
+      enrolled, and under what contraception requirements, drives both whether
+      and when studies are expected. Then exposure windows, concentrations, and
+      the decision rule that turns an alternative-assay result into a hazard
+      call. **The decision rule carries the inference, not the assay**, and for
+      a qualified alternative assay the rule is part of what was qualified.
+      TODO (owner).
+    coverage_note: >-
+      **The three life stages have wildly uneven coverage, and this is the
+      endpoint where a single conclusion would be most misleading.**
+
+      Embryo-fetal development is the best-covered stage and the only one with
+      a route into the regulatory package: the current guidance revision
+      contemplates a **qualified** alternative assay substituting for one of
+      the two species conventionally required, under conditions the guidance
+      sets. That is a genuine reduction and it is narrow.
+
+      Fertility and early embryonic development are poorly covered.
+      Spermatogenesis, oocyte maturation, cyclicity, mating and implantation
+      are systems-level processes, and in vitro germ cell and gonadal models
+      are not at a stage to answer them.
+
+      Pre- and postnatal development has **essentially no in vitro coverage at
+      all.** Parturition, lactation, maternal care and offspring growth and
+      neurodevelopment are whole-organism, multi-generational outcomes.
+
+      A plan item here names the life stage it addresses. A dossier that
+      reports one status for "reproductive toxicity" on the strength of an
+      embryo-fetal assay has overstated two stages it never tested.
+    methods:
+      - method: >-
+          Determination of whether, and when, a reproductive assessment is
+          required, including whether it can be deferred by restricting the
+          enrolled population
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate step, added during review. Absent from the first skeleton,
+          which went straight to hazard — the same omission found in the
+          carcinogenicity entry.
+        measures: >-
+          Nothing. A documentary assessment against the applicable guidance of
+          the intended population, the trial phase and the contraception
+          requirements in force.
+        informs: >-
+          Which studies are expected and by when. **This endpoint has a lever
+          the others do not: timing is tied to the population enrolled**, so
+          restricting enrolment can legitimately defer a study rather than
+          waive it. That is a programme decision with a scientific consequence,
+          and it belongs in the plan rather than being treated as separate from
+          it.
+        limits: >-
+          A conclusion about what is required and when, not about the molecule.
+          **Deferred is not cleared**: the study is still expected later, and a
+          memo must not let a deferral read as an absence of hazard. The
+          criteria are regulatory and regional and may diverge between markets.
+      - method: >-
+          Target biology and genetic evidence for a developmental role
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, added during review. Uses output the
+          workflow already gathers at Step 2 rather than new work.
+        measures: >-
+          Nothing new. It reads the Step 2 target-level output — expression in
+          developing tissue, knockout and loss-of-function phenotypes, human
+          Mendelian disease associations — for evidence that the target has a
+          developmental function.
+        informs: >-
+          Whether on-target developmental harm is plausible, which for a
+          mechanism-driven liability is often **stronger evidence than any
+          in vitro assay in this entry**. An embryonic-lethal or malformation
+          knockout phenotype is a serious developmental signal, and it is
+          citable to a record the workflow already retrieved.
+        limits: >-
+          On-target only: it says nothing about developmental harm from
+          chemistry or from an off-target activity. A knockout removes the
+          target from conception onward, which is not what a drug given during
+          organogenesis does, so phenotype severity does not transfer to risk
+          magnitude. Absence of a developmental phenotype is weak reassurance,
+          since the gene may not have been studied in that context. Inherits
+          every limit of the sources, including that expression data is RNA and
+          not protein — see connectors.md.
+      - method: >-
+          Structural and mechanistic alert review against known developmental
+          pathways
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, carried over from the first skeleton
+        measures: Nothing. A structural and mechanistic assessment.
+        informs: >-
+          Whether a known developmental mechanism is plausible — retinoid
+          signalling, angiogenesis inhibition, folate pathway interference,
+          hormone disruption — which determines whether and which of the
+          assays below are worth running.
+        limits: >-
+          Association with chemical classes and pathways, not a prediction
+          about this molecule, and the pathway inventory is incomplete. Absence
+          of an alert is not reassurance.
+      - method: >-
+          Embryo-fetal developmental toxicity alternative assay
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, carried over from the first skeleton and
+          expanded during review to separate the qualification question from
+          the screening use
+        measures: >-
+          Differentiation, viability, metabolic or morphological endpoints
+          scored against a defined rule, in a stem-cell-based system, a
+          cultured rodent embryo, or a non-mammalian embryo model.
+        informs: >-
+          Two quite different things, and they should not be conflated. As a
+          screen, it ranks compounds and flags a developmental concern early.
+          As a **qualified** assay under the current guidance revision, it may
+          substitute for one of the two species in the embryo-fetal study —
+          but qualification is a formal, demanding exercise specific to the
+          assay, the decision rule and the context of use, and an assay is not
+          qualified merely because it is published or widely used.
+        limits: >-
+          **Do not describe an assay as qualified unless the owner has recorded
+          that it is**, for this context of use; the distinction between a
+          screen and a qualified assay is the whole regulatory question here
+          and the repo asserts nothing about any assay's status.
+
+          "Alternative" does not mean animal-free: cultured rodent embryos and
+          non-mammalian embryo models use animals or animal embryos. The
+          reduction is real and worth stating accurately.
+
+          **Species sensitivity is the defining problem of this endpoint**, not
+          a footnote — the reason the conventional package uses two species is
+          that a potent human developmental toxicant can be near-silent in one
+          common laboratory species and florid in another. A reduced system
+          does not resolve that; it adds another species-or-model question. The
+          thalidomide case in `evals/cases.yaml` is the canonical illustration.
+
+          No in vitro system reproduces maternal-fetal physiology: no placenta
+          unless explicitly modelled, no maternal metabolism, no exposure
+          sustained across gestation, no fetal growth. A negative result is
+          `no_evidence_found` for the endpoints scored in that system, and
+          says nothing about fertility or postnatal development.
+      - method: Placental transfer model
+        tier: complex_in_vitro
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, added during review
+        measures: >-
+          Transfer of the compound across a placental barrier preparation,
+          typically as a permeability or transfer rate.
+        informs: >-
+          Whether the fetus is exposed at all, which gates the relevance of
+          every other result in this entry. A developmental signal in a dish
+          matters less if transfer is negligible, and more if it is not.
+        limits: >-
+          Exposure, not toxicity: transfer says nothing about harm, and no
+          transfer is not safety, because maternal effects can harm a fetus
+          without the drug reaching it. Barrier properties change across
+          gestation and the model represents one stage at best. Active
+          transport and metabolism in the real placenta may not be
+          reproduced.
+    animal_study_triggers:
+      - trigger: >-
+          **Fertility, early embryonic development, parturition, lactation and
+          postnatal development are not addressable by any method in this
+          entry.** These stages require whole-organism, and for the postnatal
+          stage multi-generational, assessment. Where a reproductive assessment
+          is required, treat the in vivo studies covering these stages as
+          expected. The methods above screen, prioritise and inform exposure;
+          they do not replace them.
+        study: >-
+          TODO (owner): the fertility and early embryonic development study,
+          and the pre- and postnatal development study, with timing relative to
+          the trials and populations being enrolled.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The current revision of the ICH guidance on detection of
+              reproductive and developmental toxicity for human
+              pharmaceuticals, which defines the study set by life stage. Take
+              the revision in force, since this guidance was substantially
+              revised and the alternative-assay provisions are not in earlier
+              versions.
+            designation: null
+            verification: needs_human_verification
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on nonclinical safety studies for the conduct of
+              human clinical trials, for the timing of reproductive studies
+              against trial phase and enrolled population, including what may
+              be deferred and under what conditions.
+            designation: null
+            verification: needs_human_verification
+      - trigger: >-
+          Embryo-fetal development, where the question is narrower: whether a
+          **qualified** alternative assay substitutes for one species under the
+          conditions the guidance sets, or whether both species are studied.
+          This is the one place in the endpoint where the answer is not simply
+          "in vivo", and it turns on qualification rather than on the assay's
+          scientific merit.
+        study: >-
+          TODO (owner): whether any alternative assay available to this
+          programme is qualified for this context of use, and if not, the
+          two-species embryo-fetal study.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The current revision of the reproductive toxicity guidance, for
+              the alternative-assay provisions and what qualification requires.
+            designation: null
+            verification: needs_human_verification
+
+  # =========================================================================
+  - liability_code: immunotoxicity
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Does the compound suppress or inappropriately activate immune function,
+      beyond any effect explained by its intended pharmacology?
+    parameters_todo: >-
+      Concentrations, donor numbers and variability handling, and which immune
+      functions are in scope. Donor variability is a design question, not a
+      nuisance. TODO (owner).
+    methods:
+      - method: Target-expression and mechanism review in immune cell types
+        tier: in_silico
+        review_status: candidate_unreviewed
+        provenance: candidate method family, proposed here rather than in the draft file
+        measures: Nothing. Interpretation over Step 2 expression output.
+        informs: >-
+          Whether the target or a measured off-target is expressed in immune
+          lineages, which is the main reason to suspect this endpoint.
+        limits: >-
+          Expression is not function, and RNA is not protein. See the GTEx and
+          HPA notes in connectors.md.
+      - method: Human peripheral blood mononuclear cell functional assays
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, proposed here rather than in the draft file
+        measures: >-
+          Proliferation, cytokine release and viability in stimulated primary
+          human immune cells across multiple donors.
+        informs: >-
+          Whether immune function is suppressed or activated at relevant
+          concentrations, in human cells, with donor variability visible.
+        limits: >-
+          Blood is not lymphoid tissue, and no in vitro assay reproduces an
+          immune response: no antigen presentation in context, no germinal
+          centre, no memory, no host resistance to infection. A negative result
+          is `no_evidence_found` for the functions measured in the donors
+          tested. Cytokine release assays are format-sensitive, so a negative
+          result in one format does not transfer to another.
+    animal_study_triggers:
+      - trigger: >-
+          Host resistance, immune organ histopathology and any assessment of an
+          intact immune response require in vivo work. Immunotoxicity is also
+          commonly assessed through the repeated-dose study rather than
+          standalone, so the trigger may already be met by that study.
+        study: >-
+          TODO (owner): whether a dedicated immunotoxicity study is indicated,
+          or whether repeated-dose endpoints suffice, is a weight-of-evidence
+          decision.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on immunotoxicity studies for human
+              pharmaceuticals, which describes the weight-of-evidence approach
+              and when additional studies are indicated.
+            designation: null
+            verification: needs_human_verification
+
+  # =========================================================================
+  - liability_code: drug_interaction_liability
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Does the compound inhibit or induce drug-metabolising enzymes or
+      transporters at clinically relevant concentrations, and does that warrant
+      a clinical interaction study or a label statement?
+    parameters_todo: >-
+      Concentrations relative to expected unbound systemic and hepatic inlet
+      concentrations, incubation times, and the cut-off criteria that decide
+      whether a clinical study follows. The cut-offs come from guidance and
+      must not be invented. TODO (owner).
+    scope_note: >-
+      This is the one endpoint in the catalog where the standard package is
+      already almost entirely in vitro, and where in vitro results routinely
+      support regulatory decisions directly. It is the strongest NAM story
+      here, which is worth saying plainly rather than overstating elsewhere.
+    methods:
+      - method: Reversible and time-dependent cytochrome P450 inhibition assays
+        tier: biochemical
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, proposed here rather than in the draft file.
+          Prompted by the probe finding CYP2C9 inhibition in screening data.
+        measures: >-
+          Inhibition constants for individual enzymes, under conditions
+          distinguishing reversible from time-dependent inhibition.
+        informs: >-
+          Whether a clinical interaction study is needed, via the cut-off
+          criteria in the applicable guidance. This is a decision in vitro data
+          can actually make.
+        limits: >-
+          Covers the enzymes tested. A high-throughput screening hit is not one
+          of these assays and must not be reported as one: screening panels use
+          different substrates and conditions and give potencies that do not
+          transfer. Says nothing about transporters or induction.
+      - method: Enzyme induction assay in human hepatocytes
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, proposed here rather than in the draft file
+        measures: >-
+          Change in enzyme mRNA or activity after exposure, in human
+          hepatocytes from several donors.
+        informs: >-
+          Induction potential, which inhibition assays cannot detect and which
+          has the opposite clinical consequence.
+        limits: >-
+          Donor variability is large and a small donor set may miss a response.
+          Translating a fold-change into a clinical prediction requires a
+          model, which is a separate step with its own assumptions.
+      - method: Transporter inhibition and substrate assays
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: candidate method family, proposed here rather than in the draft file
+        measures: >-
+          Inhibition or transport across specified transporters in engineered
+          or vesicle systems.
+        informs: >-
+          Transporter-mediated interactions, and whether the compound is itself
+          a substrate — which bears on its own disposition as well as on
+          interactions.
+        limits: >-
+          The transporter list is a choice; anything off it is `not_assessed`.
+          In vitro transporter data is noisier between systems than enzyme
+          inhibition data, and expression levels differ from tissue.
+    animal_study_triggers:
+      - trigger: >-
+          Generally none for this endpoint: the usual next step after in vitro
+          work is a clinical interaction study, not an animal study. Animal
+          data is poorly predictive here because enzyme and transporter
+          specificities differ between species. This is worth stating because
+          it is the exception in this catalog.
+        study: >-
+          Not an animal study. TODO (owner): confirm whether any in vivo
+          element is expected for this programme.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The FDA and EMA guidance on in vitro and clinical drug
+              interaction studies. These diverge between regions on some
+              cut-offs, so both are needed and the difference matters.
+            designation: null
+            verification: needs_human_verification
+
+  # =========================================================================
+  - liability_code: other
+    soc: null
+    owner_reviewed: false
+    decision_question: >-
+      Stated per case. `other` exists so a real finding is never forced into a
+      code that misdescribes it.
+    parameters_todo: Not applicable until a specific liability is at issue.
+    methods: []
+    animal_study_triggers:
+      - trigger: >-
+          Unknown by construction. A plan item under `other` must state the
+          decision the liability needs and set `method_specified: false`, and
+          the memo must carry the gap as an open question. If `other` is being
+          used repeatedly for the same kind of finding, the taxonomy needs a
+          new endpoint instead — raise it rather than working around it.
+        study: null
+        guideline_refs: []
+
+# ---------------------------------------------------------------------------
+# What is deliberately not here
+# ---------------------------------------------------------------------------
+# - No concentrations, durations, acceptance criteria or positive controls.
+# - No performance figures. No assay in this file is described as validated,
+#   qualified or accepted; where standing is evolving, `limits` says so.
+# - No guideline designations. Every guideline_ref carries
+#   `guideline_id: null` and a `document_needed` description instead.
+# - No MedDRA SOC terms. `organ_hint` is a plain organ word; `soc` is null
+#   throughout.
+# - No claim that any endpoint can be assessed without animals. Three entries
+#   say the opposite in as many words: carcinogenicity, reproductive and
+#   developmental toxicity, and the integrated haemodynamic part of
+#   cardiovascular safety pharmacology. `drug_interaction_liability` is the
+#   one entry where the in vitro package genuinely carries the decision.
