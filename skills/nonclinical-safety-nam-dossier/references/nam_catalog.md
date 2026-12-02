@@ -81,10 +81,17 @@ Then review `animal_study_triggers` for the entry as a whole, and set
 Worth looking at these first, because they are the judgement calls rather than the
 structure:
 
-- **`safety_pharm_respiratory`.** The candidate methods are airway epithelial assays,
-  and the entry says plainly that they answer a different question from the endpoint:
-  acute respiratory *function* is ventilation, and epithelial injury is not that. A
-  reviewer may conclude the in vitro methods do not belong in this entry at all.
+- **`safety_pharm_respiratory` — reworked once already, and still unreviewed.** The
+  first draft proposed airway epithelial assays, which measure injury rather than
+  ventilation and so answered a different question from the endpoint. They were moved
+  out (the `target_organ_toxicity` lung block already had them) and the entry was
+  rebuilt around the three mechanisms by which a systemic drug acutely impairs
+  ventilation: central drive, neuromuscular transmission and airway tone. Its
+  `coverage_note` records that the three have **wildly uneven** NAM coverage —
+  bronchoconstriction has a functional assay, neuromuscular has a target-level assay
+  only, and central respiratory depression has nothing but an off-target flag. Check
+  that the contraction assays are the right families, and that the candour about
+  central drive is pitched right.
 - **`carcinogenicity` and `reproductive_developmental`.** Both entries state that
   these are not NAM-first endpoints today, and that the methods listed inform
   human-relevance questions rather than constituting an assessment. If that is too
@@ -108,6 +115,9 @@ structure:
   owner_reviewed: false
   decision_question: <the question this liability poses>
   parameters_todo: <the numbers an expert must supply>
+  scope_note: <optional: what belongs in a neighbouring entry instead>
+  coverage_note: <optional: where coverage is uneven across the mechanisms
+                  inside one endpoint, so a single conclusion would mislead>
   methods:
     - method: <assay family>
       tier: in_silico | biochemical | cell_based | complex_in_vitro

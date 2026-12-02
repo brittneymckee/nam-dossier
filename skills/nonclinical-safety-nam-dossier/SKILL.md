@@ -301,6 +301,12 @@ softening one would misrepresent the catalog. A NAM-first plan reduces, refines 
 re-sequences animal use. It does not claim to remove it, and the skill does not
 decide what a regulator will accept.
 
+**Where an entry carries a `coverage_note`, report the liability per mechanism rather
+than as one conclusion.** Some endpoints cover several mechanisms whose NAM coverage
+is very uneven — one may have a functional assay while another has nothing at all. A
+single status for the endpoint would hide that, so state for each mechanism what was
+assessed and what was not, and let the unaddressed ones carry `not_assessed`.
+
 Do not propose a NAM for `evidence_against_risk` unless the evidence is low confidence.
 
 ### Step 7. Write the outputs

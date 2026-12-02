@@ -371,66 +371,170 @@ entries:
     soc: null
     owner_reviewed: false
     decision_question: >-
-      Does the compound acutely impair respiratory function at therapeutic
-      exposure?
+      Does the compound acutely impair ventilation at therapeutic exposure —
+      by depressing central respiratory drive, by weakening the neuromuscular
+      apparatus, or by constricting the airways?
     parameters_todo: >-
-      Concentrations, exposure route and duration, acceptance criteria.
-      TODO (owner).
+      Concentrations, and for the contraction assays the agonist and the
+      reference bronchodilator used to bracket the response. Also whether
+      unbound brain concentration is estimable, since the central mechanism
+      cannot be ranked without it. TODO (owner).
+    scope_note: >-
+      **This entry is acute respiratory FUNCTION, meaning ventilation: rate,
+      tidal volume, drive and airway calibre.** Injury to lung tissue from
+      repeated dosing is a different endpoint — `target_organ_toxicity` with
+      `organ_hint: lung` — with a different timescale and different methods.
+      Epithelial barrier and cytotoxicity assays, and the air-liquid-interface
+      models, live in that entry and not this one: they measure injury, not
+      ventilation, and a clean barrier result says nothing about respiratory
+      depression. Keeping these two entries apart is the main thing the
+      three-axis taxonomy bought.
+    coverage_note: >-
+      **Read the three mechanisms separately, because their NAM coverage is
+      wildly uneven.** Bronchoconstriction has methods that measure the actual
+      functional endpoint. Neuromuscular weakness has methods that measure the
+      target but not the function. Central respiratory depression — the
+      mechanism that accounts for most deaths from respiratory drug toxicity —
+      has no in vitro method here at all, only an off-target flag that it might
+      be a concern. An entry that reported a single conclusion for this
+      endpoint would hide that. Say per mechanism what was and was not
+      assessed.
     methods:
-      - method: Mechanism and off-target review for respiratory consequence
+      - method: >-
+          Targeted off-target review for the receptor families that depress
+          ventilation
         tier: in_silico
         review_status: candidate_unreviewed
-        provenance: candidate method family, carried over from the draft review file
-        measures: Nothing. An interpretation step over Step 2 and Step 3 output.
+        provenance: >-
+          candidate method family, rewritten during review of the draft file's
+          generic "mechanism review" entry
+        measures: >-
+          Nothing. It is an interpretation step over the Step 3 activity set,
+          asking whether the compound engages the specific families through
+          which drugs impair ventilation: opioid receptors and other central
+          depressant targets for drive, nicotinic acetylcholine receptors for
+          neuromuscular transmission, and muscarinic and beta-adrenergic
+          receptors for airway tone.
         informs: >-
-          Whether any measured activity plausibly bears on airway tone,
-          respiratory drive or neuromuscular function.
-        limits: Hypothesis only, and blind to anything the queries did not cover.
-      - method: Airway epithelial barrier and cytotoxicity assays
+          Which of the three mechanisms is in play, and therefore which assays
+          below are worth running. **For central respiratory depression this is
+          the only method in the entry that reaches the mechanism at all**, so
+          its output is the main input to the in vivo decision rather than a
+          screening step.
+        limits: >-
+          A hypothesis and no evidence. Blind to anything the Step 3 queries
+          did not cover, including activities below the screening threshold and
+          targets nobody assayed. Binding carries no direction, so a
+          displacement value does not say whether a receptor is agonised or
+          antagonised — and for ventilation the direction is the whole
+          question: beta-2 antagonism and muscarinic agonism constrict, their
+          opposites do not. Needs an unbound brain concentration estimate to
+          mean anything for the central mechanism, and that estimate is usually
+          missing.
+      - method: Airway smooth muscle contraction assay
         tier: cell_based
         review_status: candidate_unreviewed
-        provenance: candidate method family, carried over from the draft review file
+        provenance: >-
+          candidate method family, added during review. Not in the draft file,
+          which proposed only epithelial assays for this endpoint.
         measures: >-
-          Epithelial viability, and barrier integrity by transepithelial
-          electrical resistance or permeability.
+          Contraction or relaxation of airway smooth muscle cells or tissue
+          strips, as a change in force or cell geometry, under agonist
+          challenge and with the test compound present.
         informs: >-
-          Whether the compound injures airway epithelium on direct contact.
+          Whether the compound constricts airways directly, or blocks
+          relaxation. This is the one mechanism in this entry where an in vitro
+          assay measures the functional endpoint itself rather than a proxy
+          for it.
         limits: >-
-          **This assay answers a different question from the endpoint.** Acute
-          respiratory function is ventilation — rate, tidal volume, drive —
-          and epithelial injury is not that. A clean barrier result says
-          nothing about respiratory depression. Where the concern is injury
-          from repeated dosing rather than acute function, the liability is
-          `target_organ_toxicity` with a lung organ_hint, and that entry is
-          the right one.
-      - method: Air-liquid-interface airway model or lung-on-chip
+          Covers airway tone only, and says nothing about drive or neuromuscular
+          function. Isolated smooth muscle has no epithelium, no mucus, no
+          inflammatory cells and no neural input, so mechanisms acting through
+          any of those are missed. Most preparations are animal tissue, often
+          guinea pig or rat; such an assay reduces animal use relative to a
+          whole-animal study but is not animal-free, and species differences in
+          airway pharmacology are substantial. Human tissue from surgical
+          resection exists but availability and donor variability constrain it.
+      - method: >-
+          Nicotinic acetylcholine receptor functional assay at the
+          neuromuscular subtype
+        tier: cell_based
+        review_status: candidate_unreviewed
+        provenance: >-
+          candidate method family, added during review. Not in the draft file.
+        measures: >-
+          Agonist or antagonist activity at the muscle-type nicotinic receptor,
+          as current or an equivalent functional readout.
+        informs: >-
+          Whether neuromuscular transmission is a plausible route to
+          respiratory failure, which matters disproportionately because the
+          consequence is severe and abrupt.
+        limits: >-
+          Receptor-level, not function-level. Blockade at a receptor in a cell
+          line is not diaphragm weakness: safety factor at the neuromuscular
+          junction is large, so partial receptor occupancy may have no
+          functional consequence, and the assay cannot say where the threshold
+          lies. A negative result is `no_evidence_found` at one receptor
+          subtype.
+      - method: Precision-cut lung slice airway contraction
         tier: complex_in_vitro
         review_status: candidate_unreviewed
-        provenance: candidate method family, carried over from the draft review file
+        provenance: >-
+          candidate method family, added during review. Not in the draft file.
         measures: >-
-          Barrier function, cilia and mucus endpoints, and injury markers in a
-          differentiated airway preparation, optionally under flow.
+          Luminal narrowing of small airways within an intact slice of lung
+          tissue, by imaging, under agonist challenge.
         informs: >-
-          Whether epithelial effects hold in a differentiated model, and
-          whether they are concentration-dependent at inhaled or systemic
-          exposure.
+          Whether a smooth muscle finding holds in tissue where airway,
+          epithelium, matrix and resident cells are in their native
+          arrangement. The closest in vitro approach to a functional
+          bronchoconstriction measurement.
         limits: >-
-          Still epithelium, not ventilation. No respiratory centre, no
-          diaphragm, no chemoreceptor feedback. Nothing here can detect
-          centrally mediated respiratory depression, which is the most common
-          way a systemic drug causes respiratory harm.
+          Still only airway tone. A slice has no ventilation, no perfusion, no
+          chest wall and no brainstem, so it cannot report tidal volume,
+          respiratory rate or drive — the quantities the endpoint is actually
+          about. Viability limits exposure to a short window, so this is an
+          acute assay only. Commonly prepared from animal lung, with the same
+          caveat as above; human slices depend on resection tissue
+          availability. Inter-laboratory standardisation is limited and
+          regulatory standing is not asserted here.
     animal_study_triggers:
       - trigger: >-
-          Respiratory drive, ventilation and any centrally mediated depression
-          are not addressable by the methods above, so an in vivo assessment
-          is the expected route for the core-battery respiratory endpoint.
+          **Central respiratory drive is not addressable by any method in this
+          entry, and it is the mechanism that matters most.** Respiratory rate,
+          tidal volume and the ventilatory response to carbon dioxide are
+          whole-organism measurements requiring an intact brainstem,
+          chemoreceptors, nerves, diaphragm and chest wall. Where the off-target
+          review flags a central depressant mechanism, or where the core battery
+          applies at all, treat the in vivo respiratory assessment as expected.
+          The methods above inform airway tone and prioritise the in vivo work;
+          they do not replace it. Any plan item implying this endpoint can be
+          cleared in vitro is wrong.
         study: >-
-          An in vivo respiratory function study. TODO (owner).
+          An in vivo respiratory function study, conventionally by whole-body
+          plethysmography in a conscious animal. TODO (owner): confirm the
+          design and the species justification.
         guideline_refs:
           - guideline_id: null
             document_needed: >-
               The ICH safety pharmacology core battery guidance, for the
-              respiratory component.
+              respiratory component: what must be measured, and whether any of
+              it may be satisfied by non-animal data or deferred.
+            designation: null
+            verification: needs_human_verification
+      - trigger: >-
+          A positive bronchoconstriction result in vitro, where the question
+          becomes whether the effect occurs at achievable exposure in a
+          breathing animal.
+        study: >-
+          TODO (owner): whether this is the same core-battery study or a
+          dedicated follow-up is a programme decision.
+        guideline_refs:
+          - guideline_id: null
+            document_needed: >-
+              The ICH guidance on follow-up and supplemental safety
+              pharmacology studies, where the parent core-battery document
+              describes them.
             designation: null
             verification: needs_human_verification
 
